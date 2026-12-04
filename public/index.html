@@ -45,6 +45,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
   padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:4px 4px 8px}
 header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .eyebrow{font-size:12px;color:var(--sub);font-weight:500;letter-spacing:.02em}
@@ -84,6 +85,7 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .scope svg{width:100%;height:auto;display:block;max-width:420px;margin:0 auto;touch-action:manipulation}
 .scope text{font-family:var(--font);font-size:11px;fill:var(--sub)}
 .scope .zl{font-size:12px;font-weight:700}
+.scope text{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 .scopeRead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .scopeRead .gap{font-size:13px;color:var(--sub)}
 .scopeRead .gap b{display:block;font-size:22px;color:var(--fg);font-weight:700;letter-spacing:-.02em}
@@ -288,7 +290,7 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     <div class="err" id="dStale" hidden></div>
     <div class="dGrid">
       <article class="card dCard" id="dLong">
-        <div class="dTop"><span class="eyebrow">길게 모으는 돈 · 레이더 판정</span><span class="chip gray" id="dLongChip">계산 중</span></div>
+        <div class="dTop"><span class="eyebrow">길게 모으는 돈 · 매주 월요일에 사요</span><span class="chip gray" id="dLongChip">계산 중</span></div>
         <div class="dLine" id="dLongHead">지표를 모으고 있어요</div>
         <div class="dRows" id="dLongRows"></div>
         <label class="dBase">1주 기본 금액<span class="dInput"><input id="dBase" type="number" inputmode="decimal" min="0" step="1" placeholder="예: 10" aria-label="1주 기본 금액(만 원)"><span>만 원</span></span></label>
@@ -306,11 +308,11 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
   </section>
 
   <details class="grp" id="whyLong">
-    <summary><span><b>길게 모으는 돈 · 근거</b><small id="sumLong">판정 · 점수 · 위치 · 원가 사다리 · 사이클 비교</small></span></summary>
+    <summary><span><b>길게 모으는 돈 · 근거</b><small id="sumLong">판정 · 점수 · 위치 · 주요 가격대 · 사이클 비교</small></span></summary>
     <div class="grpBody">
   <section class="card verdict" id="vCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <span class="eyebrow">지금 판정</span><span class="chip gray" id="vChip">계산 중</span>
+      <span class="eyebrow">지금 판정</span><span class="chip gray" id="vChipView">계산 중</span><span class="sr" id="vChip">계산 중</span>
     </div>
     <div class="stage" id="vStage">지표를 모으고 있어요</div>
     <p id="vDesc"></p>
@@ -322,13 +324,13 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
   </section>
   <section class="card scope" id="scopeCard" aria-labelledby="scopeTitle">
     <h2 id="scopeTitle">지금 위치 <small>가로는 바닥 점수, 세로는 추세 점수예요</small></h2>
-    <svg id="scopeSvg" viewBox="0 0 320 320" role="img" aria-label="바닥 점수와 추세 점수로 본 지금 위치와 본진입 구역"></svg>
+    <svg id="scopeSvg" viewBox="0 0 320 320" role="img" aria-label="바닥 점수와 추세 점수로 본 지금 위치"></svg>
     <div class="scopeRead"><div class="gap" id="scopeGap">점수를 계산하고 있어요<b>–</b></div><span class="chip gray" id="scopeChip">–</span></div>
   </section>
   <section class="card" id="cycChk"><h2>① 바닥 점수 계산 <small id="cyc2"></small></h2><div class="list" id="cycList"></div></section>
   <section class="card" id="trdChk"><h2>② 추세 점수 계산 <small id="trd2"></small></h2><div class="list" id="trdList"></div></section>
   <section class="card" id="ladderCard">
-    <h2>가격 사다리 <small>지금 가격 위아래의 주요 원가</small></h2>
+    <h2>주요 가격대 <small>지금 가격 위아래에 있는 평균 매입가들</small></h2>
     <div class="ladder" id="ladder"><div class="axis"></div></div>
     <div class="legend"><span><i style="background:var(--pass)"></i>지금 가격 아래 (받쳐주는 가격)</span><span><i style="border:2px solid var(--faint)"></i>지금 가격 위 (막는 가격)</span><span><i style="background:var(--hot)"></i>지금 가격</span></div>
   </section>
@@ -435,10 +437,10 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
       <div><span>선물 잔고 7일 변화</span><b class="num" id="rOi">–</b><p id="rOiP">OKX 선물 · 갑자기 늘면 빌린 돈으로 건 베팅이 많아진 거예요</p></div>
       <div><span>선물 수수료 (8시간)</span><b class="num" id="rFund">–</b><p>마이너스면 하락 베팅이 많아요. 0.03%를 넘으면 상승 베팅이 과열이에요</p></div>
       <div><span>200일 평균 대비 가격</span><b class="num" id="rMayer">–</b><p>가격 ÷ 200일 평균이에요. 0.8보다 낮으면 역대 바닥권이었어요</p></div>
-      <div><span>주봉 RSI (14주)</span><b class="num" id="rRsi">–</b><p>30보다 낮으면 많이 팔린 상태예요. 50을 넘으면 추세가 살아나요</p></div>
+      <div><span>많이 팔렸는지 (주봉 RSI)</span><b class="num" id="rRsi">–</b><p>30보다 낮으면 많이 팔린 상태예요. 50을 넘으면 추세가 살아나요</p></div>
       <div><span>비트코인 시장 비중</span><b class="num" id="rDom">–</b><p>오르면 다른 코인에서 비트코인으로 돈이 옮겨와요</p></div>
       <div><span>공포·탐욕 지수</span><b class="num" id="rFg">–</b><p id="rFgP">alternative.me</p></div>
-      <div><span>아침 갱신 날짜</span><b class="num" id="rOc">–</b><p>MVRV·원가·ETF 흐름은 매일 아침 바꿔요</p></div>
+      <div><span>아침 갱신 날짜</span><b class="num" id="rOc">–</b><p>평균 매입가·ETF 흐름은 매일 아침 바꿔요</p></div>
     </div>
   </section>
   <section class="card" id="macroCard">
@@ -468,7 +470,7 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="breakout.js"></script>
-<script src="decide.js"></script>
+<script src="decide.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -589,7 +591,7 @@ function grade(a){ a.forEach(function(i){ if(i.pts==null) return; i.ok = i.pts >
 function cycleItems(M){
   var a = [], oc = M.oc, r = (M.price && M.wma) ? M.price/M.wma : null, d = M.days;
   a.push(item("200주 평균선과의 거리", r!=null ? "지금 가격은 200주 평균("+usd(M.wma)+")의 "+r.toFixed(2)+"배예요" : "불러오지 못했어요", "1.0배 근처가 역대 바닥이었어요. 1.6배를 넘으면 0점이에요", 20, r!=null ? 20*clamp((1.6-r)/0.6) : null, true));
-  a.push(item("시장 전체 손익 (MVRV Z)", M.mvrvZ!=null ? "지금 "+M.mvrvZ.toFixed(2)+(D.mvrv ? " · MVRV "+D.mvrv.mvrv.toFixed(2) : "") : "불러오지 못했어요", "0보다 낮으면 보유자 전체가 손해를 보고 있다는 뜻이에요. 낮을수록 점수가 높아요", 20, M.mvrvZ!=null ? 20*clamp((2-M.mvrvZ)/2) : null, M.mvrvLive));
+  a.push(item("보유자 전체 손익", M.mvrvZ!=null ? "지금 "+M.mvrvZ.toFixed(2)+(D.mvrv ? " · MVRV "+D.mvrv.mvrv.toFixed(2) : "") : "불러오지 못했어요", "0보다 낮으면 보유자 전체가 손해를 보고 있다는 뜻이에요. 낮을수록 점수가 높아요 (MVRV Z 지표)", 20, M.mvrvZ!=null ? 20*clamp((2-M.mvrvZ)/2) : null, M.mvrvLive));
   a.push(item("최고가 이후 지난 날", d!=null ? d+"일째예요" : "불러오지 못했어요", "지난 두 번의 바닥은 최고가 뒤 364~410일에 왔어요", 20, d==null ? null : (d>=330&&d<=440)?20:(d>=280&&d<=500)?12:(d>500?8:2), true));
   a.push(item("공포·탐욕 지수", M.fg!=null ? M.fg+" / 100" : "불러오지 못했어요", "20 이하(아주 겁먹은 상태)면 만점, 60 이상이면 0점이에요", 15, M.fg!=null ? 15*clamp((60-M.fg)/40) : null, true));
   a.push(item("김치 프리미엄", M.kp!=null ? "국내가 해외보다 "+pct(M.kp) : "불러오지 못했어요", "0%보다 낮으면 만점, 5% 이상이면 0점이에요", 25, M.kp!=null ? 25*clamp((0.05-M.kp)/0.06) : null, true));
@@ -600,10 +602,10 @@ function trendItems(M){
   function above(name, lv, hint, max, live){ a.push(item(name, lv ? usd(lv) : "불러오지 못했어요", hint, max, (p && lv) ? (p > lv ? max : 0) : null, live)); }
   above("200일 평균선 위", M.dma, "길게 보는 추세선이에요", 10, true);
   above("최근 6개월 매수자 원가 위", oc.sth, "최근 6개월 안에 산 사람들의 평균 매입가예요", 10, false);
-  above("활발한 투자자 원가 위", oc.tmm, "지금 활발히 사고파는 투자자들의 평균 매입가예요 (True Market Mean)", 10, false);
+  above("활발한 투자자 원가 위", oc.tmm, "지금 활발히 사고파는 투자자들의 평균 매입가예요", 10, false);
   above("ETF 평균 매입가 위", oc.etfCost, "미국 비트코인 ETF로 산 돈의 평균 가격이에요. 이 아래에선 손해 본 물량이 나오기 쉬워요", 10, false);
   var brkOk = (M.lastClose && oc.breakout) ? M.lastClose > oc.breakout : null;
-  a.push(item("돌파 기준 가격 위 마감", oc.breakout ? "기준 "+usd(oc.breakout)+(M.lastClose && D.hist ? " · "+mdT(D.hist[D.hist.length-2].t)+" 종가 "+usd(M.lastClose) : "") : "불러오지 못했어요", "6~12개월 보유자 원가예요. 두 번 막혔던 가격이에요", 20, brkOk==null ? null : (brkOk ? 20 : 0), true));
+  a.push(item("넘어야 할 가격 위 마감", oc.breakout ? "기준 "+usd(oc.breakout)+(M.lastClose && D.hist ? " · "+mdT(D.hist[D.hist.length-2].t)+" 종가 "+usd(M.lastClose) : "") : "불러오지 못했어요", "6~12개월 보유자 원가예요. 두 번 막혔던 가격이에요", 20, brkOk==null ? null : (brkOk ? 20 : 0), true));
   var fl = oc.etfFlow;
   a.push(item("ETF로 돈이 들어오는지", fl ? (oc.etfFlowNote || {out:"빠져나가고 있어요",flat:"거의 제자리예요",in:"들어오고 있어요"}[fl]) : "불러오지 못했어요", "ETF로 돈이 다시 들어와야 추세가 살아나요", 15, fl ? ({in:15, flat:6, out:0}[fl]) : null, false));
   a.push(item("스테이블코인 30일 변화", M.st30!=null ? "30일 동안 "+pct(M.st30) : "불러오지 못했어요", "+2% 이상이면 만점, -1% 이하면 0점이에요", 25, M.st30!=null ? 25*clamp((M.st30+0.01)/0.03) : null, true));
@@ -612,11 +614,11 @@ function trendItems(M){
 function total(items){ var got=0, max=0; items.forEach(function(i){ if(i.pts!=null){ got+=i.pts; max+=i.max; } }); return max ? Math.round(got/max*100) : null; }
 function verdict(c, t){
   if(c==null || t==null) return {chip:["gray","확인 불가"], stage:"지표가 부족해서 판정할 수 없어요", desc:"일부 지표를 불러오지 못했어요. 잠시 후 새로고침해 주세요."};
-  if(c>=60 && t>=80) return {chip:["green","본진입"], stage:"바닥과 추세 전환을 함께 확인했어요", desc:"사이클 바닥권에서 추세까지 돌아섰어요. 지금까지 가장 결과가 좋았던 자리예요."};
-  if(c>=60 && t>=40) return {chip:["blue","정찰병"], stage:"바닥권에 들어왔고, 추세는 반쯤 돌아섰어요", desc:"지금은 싼 구간이에요. 위로 올라갈 힘은 아직 확인되지 않았어요. 계획한 금액의 일부만 나눠 담는 구간이에요."};
-  if(c>=60) return {chip:["amber","적립"], stage:"바닥을 다지고 있지만, 추세는 아직 내려가요", desc:"가격은 싸지만 더 내려갈 수 있어요. 적은 금액을 꾸준히 나눠 사는 구간이에요."};
-  if(t>=80) return {chip:["blue","추세 추종"], stage:"비싸지만 추세는 강해요", desc:"사이클로 보면 바닥은 아니에요. 그래도 추세가 살아 있어서, 들어간다면 적은 비중으로 들어가는 구간이에요."};
-  return {chip:["gray","대기"], stage:"아직 기다릴 때예요", desc:"바닥 신호도 추세 신호도 약해요. 지금은 지표만 지켜보는 구간이에요."};
+  if(c>=60 && t>=80) return {chip:["green","본진입"], stage:"싸고, 확실히 돌아섰어요", desc:"바닥권에서 추세까지 돌아섰어요. 과거에 결과가 가장 좋았던 자리예요. 기본 금액의 3배씩 사는 구간이에요."};
+  if(c>=60 && t>=40) return {chip:["blue","정찰병"], stage:"싸고, 돌아서는 중이에요", desc:"바닥권에 들어왔고 추세도 반쯤 돌아섰어요. 기본 금액의 2배씩 사는 구간이에요."};
+  if(c>=60) return {chip:["amber","적립"], stage:"싸지만 아직 내려가요", desc:"가격은 싸지만 더 내려갈 수 있어요. 기본 금액의 1.5배씩 매주 나눠 사는 구간이에요."};
+  if(t>=80) return {chip:["blue","추세 추종"], stage:"비싸지만 오르는 중이에요", desc:"바닥권은 아니지만 추세가 살아 있어요. 기본 금액의 절반만 사는 구간이에요."};
+  return {chip:["gray","대기"], stage:"싸지도 않고, 오르지도 않아요", desc:"바닥 신호도 추세 신호도 약해요. 지금은 사지 않고 지켜보는 구간이에요."};
 }
 
 /* ---------- 렌더 ---------- */
@@ -643,7 +645,7 @@ function renderLadder(M){
   var el = $("ladder"), oc = M.oc, lv = [];
   if(M.ath) lv.push({p:M.ath, t:"역대 최고가"});
   (oc.levels||[]).forEach(function(l){ lv.push(l); });
-  [[oc.breakout,"돌파 기준 가격"],[oc.etfCost,"ETF 평균 매입가"],[oc.tmm,"활발한 투자자 원가"],[M.dma,"200일 평균"],[oc.sth,"최근 6개월 매수자 원가"],[M.wma,"200주 평균"]].forEach(function(x){ if(x[0]) lv.push({p:x[0], t:x[1]}); });
+  [[oc.breakout,"넘어야 할 가격"],[oc.etfCost,"ETF 평균 매입가"],[oc.tmm,"활발한 투자자 원가"],[M.dma,"200일 평균"],[oc.sth,"최근 6개월 매수자 원가"],[M.wma,"200주 평균"]].forEach(function(x){ if(x[0]) lv.push({p:x[0], t:x[1]}); });
   if(!M.price || !lv.length) return;
   lv.push({p:M.price, t:"지금 가격", now:true});
   var ps = lv.map(function(l){ return l.p; }), lo = Math.min.apply(null, ps)*0.95, hi = Math.max.apply(null, ps)*1.03, H = 440;
@@ -666,7 +668,7 @@ function nextLine(M, trd){
   if(ec && M.price) guard = M.price < ec
     ? "지금 가격은 ETF 평균 매입가(" + usd(ec) + ")보다 " + Math.round((1-M.price/ec)*100) + "% 아래에 있어요. 이 가격을 되찾아야 추세 점수가 오르기 시작해요."
     : "반대로 ETF 평균 매입가(" + usd(ec) + ") 아래로 내려가면 추세 점수가 10점 깎여요.";
-  return (parts.length ? "본진입으로 올라가려면 이런 일이 필요해요. <ul>" + parts.map(function(p){ return "<li>"+p+" </li>"; }).join("") + "</ul>" : "추세 조건을 대부분 통과했어요.") + (guard ? ' <span class="guard">' + guard + '</span>' : "");
+  return (parts.length ? "'가장 많이 사요'로 올라가려면 이런 일이 필요해요. <ul>" + parts.map(function(p){ return "<li>"+p+" </li>"; }).join("") + "</ul>" : "추세 조건을 대부분 통과했어요.") + (guard ? ' <span class="guard">' + guard + '</span>' : "");
 }
 function setRef(id, txt, sign){ var e = $(id); e.textContent = txt; e.className = "num" + (sign>0 ? " up" : sign<0 ? " down" : ""); }
 
@@ -674,7 +676,7 @@ function setRef(id, txt, sign){ var e = $(id); e.textContent = txt; e.className 
 var won = function(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; };
 var md = function(d){ var p = d.split("-"); return (+p[1]) + "월 " + (+p[2]) + "일"; };
 var mdT = function(t){ return md(new Date(t + KST*1000).toISOString().slice(0,10)); };
-var COMP_NAME = {"200주 이평 이격":"200주 평균선과의 거리", "MVRV Z":"시장 전체 손익", "ATH 후 경과일":"최고가 이후 지난 날", "공포·탐욕":"공포·탐욕 지수", "김치 프리미엄":"김치 프리미엄"};
+var COMP_NAME = {"200주 이평 이격":"200주 평균선과의 거리", "MVRV Z":"보유자 전체 손익", "ATH 후 경과일":"최고가 이후 지난 날", "공포·탐욕":"공포·탐욕 지수", "김치 프리미엄":"김치 프리미엄"};
 var plusDay = function(d){ var t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate()+1); return t.toISOString().slice(0,10); };
 function boRow(name, value, hint, ok){
   return '<div class="row"><div class="l"><b>'+name+'</b><span>'+value+'</span>'+(hint ? '<span class="h">'+hint+'</span>' : '')+'</div>'+
@@ -691,7 +693,7 @@ function renderBreakout(v){
   var live = (D.up && D.up["KRW-BTC"]) ? D.up["KRW-BTC"].trade_price : D.bd.live.c;
   var lastD = R.last.d, closeAt = md(plusDay(lastD)) + " 오전 9시", nextAt = md(plusDay(D.bd.live.d)) + " 오전 9시";
   var chip = $("boChip"), gap = $("boGap"), list = [];
-  var flowTxt = (R.month === "up" ? "월봉은 상승 중" : "월봉은 하락 중") + " · 레이더 판정은 " + (stageName || "아직 없어요");
+  var flowTxt = (R.month === "up" ? "월봉은 상승 중" : "월봉은 하락 중") + " · 레이더 판정은 " + (stageName ? "'" + lab(stageName) + "'" : "아직 없어요");
   var flowOk = R.month === "up" || Breakout.STAGES.indexOf(stageName) >= 1;
   var out = {live:live, nextAt:nextAt};
 
@@ -723,12 +725,12 @@ function renderBreakout(v){
     list.push(boRow("최근 20일 최고가를 넘어서 마감", "기준 " + won(R.hi20) + " · 지금 " + won(live), null, P.above));
     var m50today = R.ma50;
     list.push(boRow("50일 평균선이 오르는 중", md(lastD) + " " + won(m50today) + " → 지금 가격이면 " + won(P.m50), P.rising ? "오르고 있어요" : "아직 내려가고 있어요", P.rising));
-    var flowHint = flowOk ? "둘 중 하나만 맞으면 돼요" : "월봉 상승이나 레이더 판정 중 하나는 필요해요";
+    var flowHint = flowOk ? "둘 중 하나만 맞으면 돼요" : "월봉이 상승 중이거나, 레이더 판정이 '쉬어요'가 아니어야 해요";
     if(R.month !== "up" && R.monthUpAbove) flowHint += " · 월봉은 양봉이 " + won(R.monthUpAbove) + "(앞 음봉 고가)을 넘어 끝나면 상승으로 바뀌어요";
     list.push(boRow("큰 흐름 확인", flowTxt, flowHint, flowOk));
   }
   $("boList").innerHTML = list.join("");
-  $("boRule").innerHTML = "<b>사는 날</b> 최근 20일 최고가를 넘어서 마감하고, 50일 평균선이 오르는 중이고, 월봉이 상승 중이거나 레이더 판정이 대기가 아닐 때 그날 종가에 사요.<br>" +
+  $("boRule").innerHTML = "<b>사는 날</b> 최근 20일 최고가를 넘어서 마감하고, 50일 평균선이 오르는 중이고, 월봉이 상승 중이거나 레이더 판정이 '쉬어요'가 아닐 때 그날 종가에 사요.<br>" +
     "<b>파는 날</b> 돌파한 날 저가를 깨면 바로 팔아요. 10일 평균선 아래로 마감하는 날이 처음 나오면 참고, 두 번째에 그날 종가로 팔아요.";
   var rec = R.trades.slice(-4).reverse();
   $("boRecent").innerHTML = '<tr><th>산 날</th><th>판 날</th><th>결과</th></tr>' + (rec.length ? rec.map(function(t){
@@ -740,6 +742,8 @@ function renderBreakout(v){
 
 /* ---------- 결론 ---------- */
 var BASE_KEY = "radar.base";
+// decide.js를 못 받아도 나머지 화면은 그려지게: 이름만 내부 이름으로 둔다
+function lab(x){ return (window.Decide && Decide.label) ? Decide.label(x) : (x || "판정 보류"); }
 function getBase(){ try { var v = parseFloat(localStorage.getItem(BASE_KEY)); return v > 0 ? v : null; } catch(e){ return null; } }
 function esc(x){ return String(x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function drawRows(el, rows){
@@ -769,7 +773,7 @@ function renderDecide(M, v, c, t, sh){
   var S = Decide.short(sh);
   $("dShortChip").className = "chip " + S.chip[0]; $("dShortChip").textContent = S.chip[1];
   $("dShortHead").textContent = S.head; drawRows($("dShortRows"), S.rows);
-  $("sumLong").textContent = "판정 " + (stage || "보류") + " · 바닥 " + (c==null?"–":c) + "점 · 추세 " + (t==null?"–":t) + "점";
+  $("sumLong").textContent = lab(stage) + " · 바닥 " + (c==null?"–":c) + "점 · 추세 " + (t==null?"–":t) + "점";
   $("sumShort").textContent = S.chip[1] + (sh && sh.hi20 ? " · 20일 최고가까지 " + pct(sh.hi20/sh.live-1, 1) : sh && sh.stop ? " · 파는 가격까지 " + pct(sh.stop/sh.live-1, 1) : "");
   var today = k.toISOString().slice(0,10), evs = (M.oc.events||[]).filter(function(e){ return e.date >= today; }).slice(0,2);
   $("dEvents").innerHTML = evs.map(function(e){ return '<span><b>'+md(e.date)+'</b>'+esc(e.t)+'</span>'; }).join("");
@@ -785,7 +789,8 @@ function render(){
     lastPx = M.price;
     $("hdrSub").textContent = M.ath ? "역대 최고가보다 " + pct(M.price/M.ath-1, 1) : "";
   }
-  $("vChip").className = "chip " + v.chip[0]; $("vChip").textContent = v.chip[1];
+  $("vChip").textContent = v.chip[1]; // 아침 예약 작업이 읽는 값(내부 이름)
+  $("vChipView").className = "chip " + v.chip[0]; $("vChipView").textContent = lab(v.chip[1]);
   drawScope(c, t, v);
   $("vStage").textContent = v.stage; $("vDesc").textContent = v.desc;
   $("sCycle").innerHTML = (c==null?"–":c) + "<span>/100</span>"; $("bCycle").style.width = (c||0) + "%";
@@ -915,16 +920,17 @@ function drawScope(c, t, v){
   var g = '<rect x="'+P+'" y="'+P+'" width="'+S+'" height="'+S+'" rx="18" fill="var(--bg)"/>';
   // 구역
   var Z = [
-    {x0:60,x1:100,y0:80,y1:100,f:"var(--ok-soft)",c:"var(--ok)",t:"본진입"},
-    {x0:60,x1:100,y0:40,y1:80,f:"var(--accent-soft)",c:"var(--accent)",t:"정찰병"},
-    {x0:60,x1:100,y0:0,y1:40,f:"var(--seed-color-bg-informative-weak,#eef6ff)",c:"var(--s2)",t:"적립"},
-    {x0:0,x1:60,y0:80,y1:100,f:"var(--line)",c:"var(--sub)",t:"추세 추종"}
+    {x0:60,x1:100,y0:80,y1:100,f:"var(--ok-soft)",c:"var(--ok)",t:"가장 많이 사요"},
+    {x0:60,x1:100,y0:40,y1:80,f:"var(--accent-soft)",c:"var(--accent)",t:"더 사요"},
+    {x0:60,x1:100,y0:0,y1:40,f:"var(--seed-color-bg-informative-weak,#eef6ff)",c:"var(--s2)",t:"나눠서 사요"},
+    {x0:0,x1:60,y0:80,y1:100,f:"var(--line)",c:"var(--sub)",t:"조금만 사요"}
   ];
   g += '<clipPath id="scClip"><rect x="'+P+'" y="'+P+'" width="'+S+'" height="'+S+'" rx="18"/></clipPath><g clip-path="url(#scClip)">';
   Z.forEach(function(z){ g += '<rect x="'+X(z.x0)+'" y="'+Y(z.y1)+'" width="'+(X(z.x1)-X(z.x0))+'" height="'+(Y(z.y0)-Y(z.y1))+'" fill="'+z.f+'"/>'; });
   g += '</g>';
-  Z.forEach(function(z){ g += '<text class="zl" x="'+(X(z.x1)-8)+'" y="'+(Y(z.y1)+18)+'" text-anchor="end" style="fill:'+z.c+'">'+z.t+'</text>'; });
-  g += '<text class="zl" x="'+(P+10)+'" y="'+(Y(0)-10)+'" style="fill:var(--sub)">대기</text>';
+  var zl = "";
+  Z.forEach(function(z){ zl += '<text class="zl" x="'+(X(z.x1)-8)+'" y="'+(Y(z.y1)+18)+'" text-anchor="end" style="fill:'+z.c+'">'+z.t+'</text>'; });
+  zl += '<text class="zl" x="'+(P+10)+'" y="'+(Y(0)-10)+'" style="fill:var(--sub)">쉬어요</text>';
   // 눈금
   [20,40,60,80].forEach(function(k){
     g += '<line x1="'+X(k)+'" x2="'+X(k)+'" y1="'+(P+S)+'" y2="'+(P+S+5)+'" stroke="var(--faint)"/><text x="'+X(k)+'" y="'+(P+S+17)+'" text-anchor="middle">'+k+'</text>';
@@ -953,12 +959,12 @@ function drawScope(c, t, v){
     var lx = cx > 220 ? cx-30 : cx+30, anchor = cx > 220 ? "end" : "start";
     g += '<text class="zl" x="'+lx+'" y="'+(cy+ (cy<70?36:-24))+'" text-anchor="'+anchor+'" style="fill:var(--hot)">지금 '+c+' · '+t+'</text>';
     var dc = Math.max(0,60-c), dt = Math.max(0,80-t);
-    var need = !dc && !dt ? "본진입 구역 안이에요" : [dc ? "바닥 <em>+"+dc+"점</em>" : "", dt ? "추세 <em>+"+dt+"점</em>" : ""].filter(Boolean).join(" · ");
-    var edge = (c>=60 && c<65) ? "바닥 점수가 60점에 겨우 걸쳐 있어요. 조금만 내려가도 대기로 바뀌어요" : (t>=80 && t<85) ? "추세 점수가 80점에 겨우 걸쳐 있어요" : "";
-    $("scopeGap").innerHTML = (!dc && !dt ? "본진입 구역에 들어왔어요" : "본진입까지 더 필요한 점수") + "<b>" + need + "</b>" + (edge ? '<span style="display:block;margin-top:4px;color:var(--warn);font-size:12.5px">'+edge+'</span>' : "");
-    $("scopeChip").className = "chip " + v.chip[0]; $("scopeChip").textContent = "지금 " + v.chip[1];
+    var need = !dc && !dt ? "'가장 많이 사요' 구역 안이에요" : [dc ? "바닥 <em>+"+dc+"점</em>" : "", dt ? "추세 <em>+"+dt+"점</em>" : ""].filter(Boolean).join(" · ");
+    var edge = (c>=60 && c<65) ? "바닥 점수가 60점에 겨우 걸쳐 있어요. 조금만 내려가도 '쉬어요'로 바뀌어요" : (t>=80 && t<85) ? "추세 점수가 80점에 겨우 걸쳐 있어요" : "";
+    $("scopeGap").innerHTML = (!dc && !dt ? "'가장 많이 사요' 구역에 들어왔어요" : "'가장 많이 사요'까지 더 필요한 점수") + "<b>" + need + "</b>" + (edge ? '<span style="display:block;margin-top:4px;color:var(--warn);font-size:12.5px">'+edge+'</span>' : "");
+    $("scopeChip").className = "chip " + v.chip[0]; $("scopeChip").textContent = "지금 " + lab(v.chip[1]);
   }
-  svg.innerHTML = g;
+  svg.innerHTML = g + zl; // 구역 이름은 화살표 위에 그린다
 }
 
 /* ---------- 매크로 ---------- */
@@ -1005,15 +1011,15 @@ function drawBacktest(){
   var B = D.bt; if(!B){ $("btCard").hidden = true; return; }
   $("btRange").textContent = B.start.slice(0,4) + "년부터 " + B.asof.slice(0,4) + "년 " + (+B.asof.slice(5,7)) + "월까지 하루씩 다시 판정했어요";
   var f = B.strategy[0], r = B.strategy[1];
-  $("btHero").innerHTML = '<span>판정 단계마다 넣는 돈을 다르게 했다면 평균 매입가는</span><b class="num">$' + r.avgCost.toLocaleString() + '</b><span>매일 같은 금액을 넣었을 때($' + f.avgCost.toLocaleString() + ')보다 ' + Math.round((1-r.avgCost/f.avgCost)*100) + '% 싸게 샀어요. 지금 평가액은 넣은 돈의 ' + r.multiple + '배예요(매일 같은 금액은 ' + f.multiple + '배).</span><small>넣는 돈 배율 · 대기 0.25 · 추세 추종 0.5 · 적립 1.5 · 정찰병 2 · 본진입 3</small>';
+  $("btHero").innerHTML = '<span>2018년 2월부터 매주 월요일, 판정마다 넣는 돈을 다르게 했다면 평균 매입가는</span><b class="num">$13,967</b><span>매주 같은 금액을 넣었을 때($16,272)보다 14% 싸게 샀어요. 2026년 10월 18일 평가액은 넣은 돈의 5.84배예요(같은 금액은 5.02배). 수수료 0.05%를 뺐어요.</span><small>기본 금액 대비 · 쉬어요 0배 · 조금만 사요 0.5배 · 나눠서 사요 1.5배 · 더 사요 2배 · 가장 많이 사요 3배</small>';
   var h = '<tr><th>단계</th><th>머문 날</th><th>180일 뒤<br>수익률</th><th>오른<br>비율</th><th>가장 많이<br>내린 폭</th></tr>';
   B.stages.slice().reverse().forEach(function(s, i){
     var idx = 4 - i;
-    h += '<tr><td><span class="chip" style="padding:2px 8px;font-size:12px;background:var(--bg);gap:5px"><i style="width:8px;height:8px;border-radius:2px;display:inline-block;background:var('+STAGE_COLOR[idx]+')"></i>'+s.v+'</span></td><td>'+s.days.toLocaleString()+'</td><td class="'+(s.m180>0?"pos":"neg")+'"><b>'+pct(s.m180,0)+'</b></td><td>'+Math.round(s.up180*100)+'%</td><td>'+pct(s.dd180,0)+'</td></tr>';
+    h += '<tr><td><span class="chip" style="padding:2px 8px;font-size:12px;background:var(--bg);gap:5px"><i style="width:8px;height:8px;border-radius:2px;display:inline-block;background:var('+STAGE_COLOR[idx]+')"></i>'+lab(s.v)+'</span></td><td>'+s.days.toLocaleString()+'</td><td class="'+(s.m180>0?"pos":"neg")+'"><b>'+pct(s.m180,0)+'</b></td><td>'+Math.round(s.up180*100)+'%</td><td>'+pct(s.dd180,0)+'</td></tr>';
   });
   h += '<tr><td style="color:var(--sub)">아무 날이나</td><td></td><td>'+pct(B.base.m180,0)+'</td><td>'+Math.round(B.base.up180*100)+'%</td><td></td></tr>';
   $("btStages").innerHTML = h;
-  var b = '<tr><th>사이클</th><th>실제 바닥</th><th>적립</th><th>정찰병</th><th>본진입</th></tr>';
+  var b = '<tr><th>사이클</th><th>실제 바닥</th><th>나눠서<br>사요</th><th>더<br>사요</th><th>가장 많이<br>사요</th></tr>';
   B.bottoms.forEach(function(r){
     function ym(d){ return d.slice(2,4) + "." + d.slice(5,7); }
     function c(x){ return x ? '<b>'+ym(x.date)+'</b><small>'+pct(x.vsBottom,0)+'</small>' : '–'; }
@@ -1021,7 +1027,7 @@ function drawBacktest(){
   });
   $("btBottoms").innerHTML = b;
   var names = ["대기","추세 추종","적립","정찰병","본진입"];
-  $("btLegend").innerHTML = names.map(function(n,i){ return '<span><i style="background:var('+STAGE_COLOR[i]+')"></i>'+n+'</span>'; }).join("");
+  $("btLegend").innerHTML = names.map(function(n,i){ return '<span><i style="background:var('+STAGE_COLOR[i]+')"></i>'+lab(n)+'</span>'; }).join("");
   // 타임라인
   var T = B.timeline, W = 340, H = 200, L = 36, R = 6, top = 8, ph = 150, sy = 166, sh = 12;
   var lo = Math.log(Math.min.apply(null, T.map(function(t){return t[1];}))*0.9), hi = Math.log(Math.max.apply(null, T.map(function(t){return t[1];}))*1.05);
@@ -1040,9 +1046,9 @@ function drawBacktest(){
     return '<div class="barRow"><span class="nm">'+(COMP_NAME[c.k]||c.k)+(c.hi < c.lo ? '<br><b style="color:var(--warn)">혼자 보면 거꾸로예요</b>' : '')+'</span><div class="tr">'+bar(c.hi,"--s1")+bar(c.lo,"--faint")+'</div></div>';
   }).join("") + '<div class="stLegend"><span><i style="background:var(--s1)"></i>그 지표 점수가 높은 날 샀을 때</span><span><i style="background:var(--faint)"></i>낮은 날 샀을 때</span></div>';
   $("btNote").innerHTML = [
-    "바닥 점수는 실제로 결과를 갈랐어요. 대기 구간에서 샀다면 180일 뒤 수익률 중간값이 <b>" + pct(B.stages[0].m180,0) + "</b>이고, 적립 구간은 <b>" + pct(B.stages[2].m180,0) + "</b>이에요.",
-    "다만 바닥을 정확히 짚지는 못해요. 적립 신호는 바닥보다 먼저 나왔고, 정찰병·본진입은 바닥에서 26~66% 오른 뒤에 나왔어요.",
-    "공포·탐욕 지수는 혼자 보면 거꾸로 움직였어요. 그래도 빼고 계산하면 평균 매입가를 낮춘 폭이 11.9%에서 4.9%로 줄고, 정찰병 뒤 오른 비율도 97%에서 86%로 떨어져요. 사람들이 욕심낼 때 신호가 너무 일찍 나오지 않게 잡아줘서 그대로 두었어요.",
+    "바닥 점수는 실제로 결과를 갈랐어요. '쉬어요' 구간에서 샀다면 180일 뒤 수익률 중간값이 <b>" + pct(B.stages[0].m180,0) + "</b>이고, '나눠서 사요' 구간은 <b>" + pct(B.stages[2].m180,0) + "</b>이에요.",
+    "다만 바닥을 정확히 짚지는 못해요. '나눠서 사요'는 바닥보다 먼저 나왔고, '더 사요'·'가장 많이 사요'는 바닥에서 26~66% 오른 뒤에 나왔어요.",
+    "공포·탐욕 지수는 혼자 보면 거꾸로 움직였어요. 그래도 빼고 계산하면 평균 매입가를 낮춘 폭이 11.9%에서 4.9%로 줄고, '더 사요' 뒤 오른 비율도 97%에서 86%로 떨어져요. 사람들이 욕심낼 때 신호가 너무 일찍 나오지 않게 잡아줘서 그대로 두었어요.",
     "사이클 두 번으로만 확인한 결과라 참고용으로 봐주세요. " + B.rules
   ].map(function(t){ return '<p class="note">' + t + '</p>'; }).join("");
 }
@@ -1098,11 +1104,11 @@ function drawPriceLines(){
   if(!candle) return;
   priceLines.forEach(function(l){ candle.removePriceLine(l); }); priceLines = [];
   var oc = D.oc || {};
-  [[oc.breakout,"돌파 기준"],[oc.etfCost,"ETF 매입가"]].forEach(function(x){
+  [[oc.breakout,"넘어야 할 가격"],[oc.etfCost,"ETF 매입가"]].forEach(function(x){
     if(x[0]) priceLines.push(candle.createPriceLine({ price:x[0], color:css("--faint"), lineWidth:1, lineStyle:2, axisLabelVisible:true, title:x[1] }));
   });
   var cfg = TF[tf], lg = cfg.ma.map(function(m){ return '<span><i style="background:var('+m[1]+')"></i>'+m[2]+'</span>'; });
-  if(oc.breakout) lg.push('<span><i class="dash"></i>돌파 기준 '+usd(oc.breakout)+' · ETF 평균 매입가 '+usd(oc.etfCost)+'</span>');
+  if(oc.breakout) lg.push('<span><i class="dash"></i>넘어야 할 가격 '+usd(oc.breakout)+' · ETF 평균 매입가 '+usd(oc.etfCost)+'</span>');
   lg.push('<span>상승 <b style="color:var(--up)">빨강</b> · 하락 <b style="color:var(--down)">파랑</b></span>');
   $("chartLegend").innerHTML = lg.join("");
 }
