@@ -240,6 +240,18 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .dEvents span{background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--sub)}
 .dEvents b{color:var(--fg);font-weight:700;margin-right:6px}
 .dDisc{margin:0;font-size:12px;color:var(--faint);padding:0 4px}
+/* ---------- 하락장 비교 ---------- */
+.cmpSum{margin:0;font-size:17px;font-weight:700;line-height:1.5;text-wrap:balance}
+.cmpRows{display:flex;flex-direction:column}
+.cmpRow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.cmpTop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cmpTop span{font-size:13.5px;color:var(--sub)}
+.cmpTop b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmpTrack{position:relative;height:8px;border-radius:4px;background:var(--bg)}
+.cmpTrack .rng{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--faint);opacity:.45;min-width:4px}
+.cmpTrack .now{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--hot);border:2px solid var(--card)}
+.cmpMeta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+.cmpMeta em{font-style:normal;color:var(--fg);font-weight:600}
 /* ---------- 근거 묶음 ---------- */
 .grp{background:transparent}
 .grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:16px 20px;min-height:56px}
@@ -310,6 +322,13 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
   <details class="grp" id="whyLong">
     <summary><span><b>길게 모으는 돈 · 근거</b><small id="sumLong">판정 · 점수 · 위치 · 주요 가격대 · 사이클 비교</small></span></summary>
     <div class="grpBody">
+  <section class="card" id="cmpCard" aria-labelledby="cmpTitle">
+    <h2 id="cmpTitle">이번 하락장, 과거와 비교 <small>2013~15 · 2017~18 · 2021~22년 하락장</small></h2>
+    <p class="cmpSum" id="cmpSum">계산하고 있어요</p>
+    <div class="cmpRows" id="cmpRows"></div>
+    <div class="legend"><span><i style="background:var(--faint);opacity:.45;border-radius:2px;width:14px"></i>과거 범위</span><span><i style="background:var(--hot)"></i>지금</span></div>
+    <p class="note" id="cmpFoot"></p>
+  </section>
   <section class="card verdict" id="vCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <span class="eyebrow">지금 판정</span><span class="chip gray" id="vChipView">계산 중</span><span class="sr" id="vChip">계산 중</span>
@@ -470,7 +489,7 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="breakout.js"></script>
-<script src="decide.js?v=2"></script>
+<script src="decide.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -759,6 +778,24 @@ function realizedPrice(){
   for(var i=D.hist.length-1;i>=0;i--){ if(new Date(D.hist[i].t).toISOString().slice(0,10) === D.mvrv.date) return D.hist[i].c / D.mvrv.mvrv; }
   return null;
 }
+function renderCompare(M){
+  if(!D.hist || !M.price || !Decide.cycle) return;
+  var ath = D.hist[0], i;
+  for(i=1;i<D.hist.length;i++) if(D.hist[i].c > ath.c) ath = D.hist[i];
+  var low = null;
+  for(i=0;i<D.hist.length;i++) if(D.hist[i].t >= ath.t && (!low || D.hist[i].c < low.c)) low = D.hist[i];
+  var iso = function(t){ return new Date(t).toISOString().slice(0,10); };
+  var rp = realizedPrice(), today = new Date(Date.now() + KST*1000).toISOString().slice(0,10);
+  var o = Decide.cycle({ athDate:iso(ath.t), athClose:ath.c, price:M.price, today:today, low: low ? {d:iso(low.t), c:low.c} : null,
+    mvNow: rp ? M.price / rp : null, mv: D.mvrv && D.mvrv.mv ? D.mvrv.mv : null });
+  $("cmpSum").textContent = o.summary;
+  $("cmpRows").innerHTML = o.rows.map(function(r){
+    return '<div class="cmpRow"><div class="cmpTop"><span>'+esc(r.k)+'</span><b>'+esc(r.v)+'</b></div>'+
+      '<div class="cmpTrack" aria-hidden="true"><i class="rng" style="left:'+r.lo.toFixed(1)+'%;width:'+(r.hi-r.lo).toFixed(1)+'%"></i>'+(r.v !== "–" ? '<i class="now" style="left:'+r.at.toFixed(1)+'%"></i>' : '')+'</div>'+
+      '<div class="cmpMeta"><span>'+esc(r.past)+'</span><em>'+esc(r.status)+'</em></div></div>';
+  }).join("");
+  $("cmpFoot").textContent = o.foot;
+}
 function renderDecide(M, v, c, t, sh){
   var now = new Date(), k = new Date(now.getTime() + KST*1000);
   $("dAsof").textContent = (k.getUTCMonth()+1) + "월 " + k.getUTCDate() + "일 " + (k.getUTCHours() < 12 ? "오전 " : "오후 ") + ((k.getUTCHours()+11)%12+1) + "시 " + k.getUTCMinutes() + "분 기준";
@@ -770,6 +807,7 @@ function renderDecide(M, v, c, t, sh){
   $("dLongChip").className = "chip " + L.chip[0]; $("dLongChip").textContent = L.chip[1];
   $("dLongHead").textContent = L.head; drawRows($("dLongRows"), L.rows);
   $("dLongNote").textContent = "2018년 2월부터 2026년 10월까지 매주 이 배율로 샀다면 평균 매입가는 $13,967이에요. 매주 같은 금액($16,272)보다 14% 낮았어요. 하락장 두 번으로 확인한 결과예요(수수료 0.05% 반영).";
+  try { renderCompare(M); } catch(e){ console.warn("하락장 비교", e); }
   var S = Decide.short(sh);
   $("dShortChip").className = "chip " + S.chip[0]; $("dShortChip").textContent = S.chip[1];
   $("dShortHead").textContent = S.head; drawRows($("dShortRows"), S.rows);
