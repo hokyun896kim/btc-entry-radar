@@ -37,28 +37,31 @@
   }
 
   function warnRow(o) {
-    var k = "바닥 판단 경고";
-    if (!o.realized || !o.price) return { k: k, v: "실현가격을 확인 못 했어요", tone: "" };
+    var k = "위험 신호";
+    if (!o.realized || !o.price) return { k: k, v: "전체 보유자 평균 원가를 확인 못 했어요", tone: "" };
     var deep = o.realized * DEEP, ratio = o.krw;
     var deepTxt = usd(deep) + (ratio ? " (약 " + krw(deep, ratio) + ")" : "");
-    var sub = "주봉 종가가 2번 연속 " + deepTxt + " 아래로 마감하면 지난 바닥보다 깊은 거예요";
+    var sub = "주봉 종가가 2번 연속 이 가격 아래로 마감하면 지난 바닥보다 깊은 거예요";
     var w = o.weekly || [];
     if (w.length >= 2 && w[0] < deep && w[1] < deep)
       return { k: k, v: "바닥 판단을 다시 볼 때예요", sub: "주봉 종가가 2번 연속 " + deepTxt + " 아래로 마감했어요. 지난 사이클에서 한 번도 없던 깊이예요", tone: "bad" };
     if (o.price < deep)
-      return { k: k, v: "지난 바닥보다 깊어요 · 주봉 마감을 지켜봐요", sub: sub, tone: "warn" };
+      return { k: k, v: "지난 바닥보다 깊어요 · 주봉 마감을 지켜봐요", sub: "기준 " + deepTxt + ". " + sub, tone: "warn" };
     if (o.price < o.realized)
-      return { k: k, v: "역대 바닥 구간이에요", sub: "실현가격(전체 보유자 평균 원가) " + usd(o.realized) + "보다 " + gap(o.price / o.realized - 1) + " 아래예요. " + sub, tone: "info" };
-    return { k: k, v: "아직 멀어요 · " + deepTxt, sub: "지금 가격보다 " + gap(deep / o.price - 1) + " 아래예요. " + sub, tone: "" };
+      return { k: k, v: "역대 바닥 구간이에요", sub: "지금 가격이 전체 보유자 평균 원가(" + usd(o.realized) + ")보다 " + gap(o.price / o.realized - 1) + " 아래예요. 경고 기준은 " + deepTxt + "이에요. " + sub, tone: "info" };
+    return { k: k, v: "아직 멀어요", sub: "경고 기준 " + deepTxt + " · 지금보다 " + gap(deep / o.price - 1) + " 아래예요. " + sub, tone: "" };
   }
 
-  var HEAD = {
-    "대기": "지금은 사지 않아요",
-    "추세 추종": "적은 금액으로 따라가는 구간이에요",
-    "적립": "조금씩 나눠 사는 구간이에요",
-    "정찰병": "평소보다 더 사는 구간이에요",
-    "본진입": "가장 많이 사는 구간이에요"
+  // 화면에 보이는 이름: 칩에는 할 일, 그 아래에는 시장 상태. 내부 키(대기·적립…)는 저장값·백테스트와 맞추려고 그대로 둔다.
+  var LABEL = { "대기": "쉬어요", "추세 추종": "조금만 사요", "적립": "나눠서 사요", "정찰병": "더 사요", "본진입": "가장 많이 사요" };
+  var STATE = {
+    "대기": "싸지도 않고, 오르지도 않아요",
+    "추세 추종": "비싸지만 오르는 중이에요",
+    "적립": "싸지만 아직 내려가요",
+    "정찰병": "싸고, 돌아서는 중이에요",
+    "본진입": "싸고, 확실히 돌아섰어요"
   };
+  function label(stage) { return LABEL[stage] || "판정 보류"; }
   var CHIP = { "대기": "gray", "추세 추종": "blue", "적립": "amber", "정찰병": "blue", "본진입": "green" };
 
   // o: {stage, cycle, trend, price, realized, weekly:[가장 최근 마감 주봉 종가, 그 전 주], krw:업비트/바이낸스 비율, base:만원|null, now}
@@ -73,7 +76,7 @@
     if (o.partial) {
       rows.push({ k: "이번 주 사는 금액", v: "새로고침 뒤 다시 확인해요", sub: "일부 지표를 받지 못해서 점수가 평소와 다르게 계산됐어요. 판정이 틀릴 수 있어요", tone: "warn" });
       rows.push(warnRow(o));
-      return { chip: [CHIP[o.stage], o.stage + " · 일부 빠짐"], head: HEAD[o.stage], rows: rows, amount: null };
+      return { chip: [CHIP[o.stage], LABEL[o.stage] + " · 일부 빠짐"], head: STATE[o.stage], rows: rows, amount: null };
     }
     rows.push({
       k: "이번 주 사는 금액",
@@ -82,10 +85,10 @@
       tone: ""
     });
     rows.push({ k: "사는 날", v: nextBuy(o.now), sub: "그 시각 판정으로 금액이 정해져요. 판정이 바뀌면 금액도 바뀌어요", tone: "" });
-    if (wgt === 0) rows.push({ k: "다시 사는 때", v: "바닥 점수 60점부터 적립이에요", sub: o.cycle != null ? "지금 " + o.cycle + "점이에요" : null, tone: "" });
-    else rows.push({ k: "그만 사는 때", v: "판정이 대기로 바뀌면", sub: "이미 산 건 그대로 둬요. 과거에는 대기에서 멈춘 쪽이 평균 매입가가 조금 더 낮았어요", tone: "" });
+    if (wgt === 0) rows.push({ k: "다시 사는 때", v: "바닥 점수가 60점을 넘으면", sub: o.cycle != null ? "지금 " + o.cycle + "점이에요" : null, tone: "" });
+    else rows.push({ k: "그만 사는 때", v: "판정이 '쉬어요'로 바뀌면", sub: "이미 산 건 그대로 둬요. 과거에도 '쉬어요'에서 멈춘 쪽이 평균 매입가가 조금 더 낮았어요", tone: "" });
     rows.push(warnRow(o));
-    return { chip: [CHIP[o.stage], o.stage], head: HEAD[o.stage], rows: rows, amount: wgt === 0 ? 0 : amount };
+    return { chip: [CHIP[o.stage], LABEL[o.stage]], head: STATE[o.stage], rows: rows, amount: wgt === 0 ? 0 : amount };
   }
 
   // s: {state:"none"|"almost"|"fresh"|"holding", hi20, live, nextAt, entryDate, entry, stop, crosses}
@@ -109,5 +112,5 @@
       : { chip: ["green", "들고 있는 중"], head: "신호가 아직 유효해요", rows: rows };
   }
 
-  return { WEIGHTS: WEIGHTS, DEEP: DEEP, long: long, short: short, stale: stale, nextBuy: nextBuy, krw: krw };
+  return { LABEL: LABEL, STATE: STATE, label: label, WEIGHTS: WEIGHTS, DEEP: DEEP, long: long, short: short, stale: stale, nextBuy: nextBuy, krw: krw };
 });
