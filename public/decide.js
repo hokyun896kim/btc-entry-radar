@@ -112,5 +112,69 @@
       : { chip: ["green", "들고 있는 중"], head: "신호가 아직 유효해요", rows: rows };
   }
 
-  return { LABEL: LABEL, STATE: STATE, label: label, WEIGHTS: WEIGHTS, DEEP: DEEP, long: long, short: short, stale: stale, nextBuy: nextBuy, krw: krw };
+
+  /* ---------- 이번 하락장, 과거와 비교 ----------
+   * 과거 값: CoinMetrics 일별 종가·MVRV(2013~2024)로 계산한 고정값.
+   * 싼 구간 = MVRV 1.2 아래(가격이 전체 보유자 평균 원가의 1.2배 아래), 평균 원가 아래 = MVRV 1 아래. */
+  var PAST = [
+    { n: "2013~15년", toLow: 406, dd: 85, cheapToLow: 279, under1: 304, mvMin: 0.56, toRec: 1177 },
+    { n: "2017~18년", toLow: 364, dd: 84, cheapToLow: 176, under1: 140, mvMin: 0.69, toRec: 1080 },
+    { n: "2021~22년", toLow: 366, dd: 77, cheapToLow: 182, under1: 179, mvMin: 0.75, toRec: 847 }
+  ];
+  var CHEAP_START = "2026-02-05"; // 일별 데이터가 없을 때 쓰는 값(같은 기준으로 계산)
+  function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / DAY); }
+  function range(key) { var v = PAST.map(function (p) { return p[key]; }); return [Math.min.apply(null, v), Math.max.apply(null, v)]; }
+  function bar(now, lo, hi, max, rev) {
+    var f = function (x) { var t = rev ? (rev - x) / (rev - max) : x / max; return Math.max(0, Math.min(100, t * 100)); };
+    var a = f(lo), b = f(hi);
+    return { at: f(now), lo: Math.min(a, b), hi: Math.max(a, b) };
+  }
+  function cnum(n) { return n.toLocaleString("ko-KR"); }
+
+  // o: {athDate, athClose, price, today, low:{d,c}, mvNow, mv:[[날짜, MVRV]]|null}
+  function cycle(o) {
+    var rows = [], since = days(o.athDate, o.today);
+    var r1 = range("toLow"), x;
+    x = bar(since, r1[0], r1[1], Math.max(r1[1] * 1.4, since * 1.15));
+    rows.push({ k: "최고가 이후 지난 날", v: cnum(since) + "일", past: "과거 바닥: " + r1[0] + "~" + r1[1] + "일",
+      status: since > r1[1] ? "과거 바닥 시기를 지났어요" : since >= r1[0] ? "과거 바닥 시기예요" : "과거 바닥 시기까지 " + (r1[0] - since) + "일 남았어요",
+      at: x.at, lo: x.lo, hi: x.hi });
+
+    var dd = Math.round((1 - o.price / o.athClose) * 100), r2 = range("dd");
+    var lowDd = o.low ? Math.round((1 - o.low.c / o.athClose) * 100) : null;
+    x = bar(dd, r2[0], r2[1], 95);
+    rows.push({ k: "최고가 대비 하락", v: "-" + dd + "%", past: "과거 바닥: -" + r2[0] + "~-" + r2[1] + "%" + (lowDd != null && lowDd > dd ? " · 이번 최저 -" + lowDd + "%(" + mdISO(o.low.d) + ")" : ""),
+      status: dd < r2[0] ? "과거 바닥보다 덜 빠졌어요" : "과거 바닥만큼 빠졌어요", at: x.at, lo: x.lo, hi: x.hi });
+
+    var mv = o.mv && o.mv.length ? o.mv.filter(function (p) { return p[0] >= o.athDate; }) : null;
+    var cheapStart = CHEAP_START;
+    if (mv) { for (var i = 0; i < mv.length; i++) if (mv[i][1] < 1.2) { cheapStart = mv[i][0]; break; } }
+    var cheapDays = days(cheapStart, o.today), r3 = range("cheapToLow");
+    x = bar(cheapDays, r3[0], r3[1], Math.max(r3[1] * 1.4, cheapDays * 1.15));
+    rows.push({ k: "싼 구간에 들어온 지", v: cnum(cheapDays) + "일째", past: "과거 바닥까지: " + r3[0] + "~" + r3[1] + "일 · " + mdISO(cheapStart) + "부터",
+      status: cheapDays > r3[1] ? "과거보다 길어요" : "과거 범위 안이에요", at: x.at, lo: x.lo, hi: x.hi });
+
+    var r4 = range("under1");
+    if (mv) {
+      var u = mv.filter(function (p) { return p[1] < 1; }).length;
+      x = bar(u, r4[0], r4[1], r4[1] * 1.25);
+      rows.push({ k: "평균 원가 아래에 머문 날", v: cnum(u) + "일", past: "과거: " + r4[0] + "~" + r4[1] + "일",
+        status: u < r4[0] ? "과거 바닥 구간의 초입이에요" : u <= r4[1] ? "과거 범위 안이에요" : "과거보다 길어요", at: x.at, lo: x.lo, hi: x.hi });
+    } else rows.push({ k: "평균 원가 아래에 머문 날", v: "–", past: "과거: " + r4[0] + "~" + r4[1] + "일", status: "일별 데이터를 받지 못했어요", at: 0, lo: 0, hi: 0 });
+
+    var r5 = range("mvMin");
+    if (o.mvNow) {
+      x = bar(o.mvNow, r5[0], r5[1], 0.45, 1.5);
+      rows.push({ k: "평균 원가 대비 가격", v: o.mvNow.toFixed(2) + "배", past: "과거 바닥: " + r5[0].toFixed(2) + "~" + r5[1].toFixed(2) + "배",
+        status: o.mvNow > r5[1] ? "과거 바닥보다 아직 덜 싸요" : "과거 바닥만큼 싸요", at: x.at, lo: x.lo, hi: x.hi });
+    } else rows.push({ k: "평균 원가 대비 가격", v: "–", past: "과거 바닥: " + r5[0] + "~" + r5[1] + "배", status: "확인 못 했어요", at: 0, lo: 0, hi: 0 });
+
+    var late = since > r1[1], deep = o.mvNow && o.mvNow <= r5[1];
+    var summary = (late ? "날짜로는 과거 바닥 시기를 지났어요. " : "날짜로는 과거 바닥 시기 전이에요. ") +
+      (deep ? "싼 정도로도 과거 바닥만큼 내려왔어요." : "싼 정도로는 과거 바닥보다 아직 덜 싸요.");
+    var r6 = range("toRec");
+    var foot = "최고가를 다시 넘기까지 과거에는 " + cnum(r6[0]) + "~" + cnum(r6[1]) + "일 걸렸어요. 지금 " + cnum(since) + "일째예요. 과거 세 번의 기록이지, 이렇게 된다는 예측은 아니에요.";
+    return { rows: rows, summary: summary, foot: foot };
+  }
+  return { cycle: cycle, PAST: PAST, LABEL: LABEL, STATE: STATE, label: label, WEIGHTS: WEIGHTS, DEEP: DEEP, long: long, short: short, stale: stale, nextBuy: nextBuy, krw: krw };
 });
