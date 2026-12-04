@@ -44,27 +44,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-/* 모바일: 두 기둥을 풀어서 카드 순서(order)대로 한 줄로 쌓는다 */
-.col{display:contents}
-#vCard{order:1} #scopeCard{order:2} #boCard{order:3} #chartCard{order:4} #kpCard{order:5} #lqCard{order:6}
-#cycCard{order:7} #flowCard{order:8} #macroCard{order:9} #ladderCard{order:10} #cycChk{order:11} #trdChk{order:12}
-#btCard{order:13} #evCard{order:14} .foot{order:20}
-/* PC: 왼쪽은 판정·신호·차트, 오른쪽은 참고 지표 */
-@media (min-width:1024px){
-  body{font-size:16px;padding-top:calc(32px + env(safe-area-inset-top,0px))}
-  .wrap{max-width:1200px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
-  .wrap>header,.wrap>.status,.wrap>#errBox,.wrap>.foot{grid-column:1/-1}
-  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-  header{padding:0 4px 4px}
-  header h1{font-size:28px}
-  .price b{font-size:28px}
-  .card{padding:24px 28px;gap:16px}
-  .card h2{font-size:18px}
-  .verdict .stage{font-size:30px}
-  #chart{height:440px}
-  .row .l>span,.note,.bo .rule{font-size:14px}
-  #vCard,#scopeCard,#boCard,#chartCard,#kpCard,#lqCard,#cycCard,#flowCard,#macroCard,#ladderCard,#cycChk,#trdChk,#btCard,#evCard{order:0}
-}
 .num{font-variant-numeric:tabular-nums}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:4px 4px 8px}
 header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
@@ -233,6 +212,63 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .foot a{color:var(--sub)}
 @media (max-width:380px){.score .val{font-size:26px}.verdict .stage{font-size:23px}.big .v{font-size:30px}.ref b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){.bar i,.price b{transition:none}}
+/* ---------- 결론 ---------- */
+.decide{display:flex;flex-direction:column;gap:12px}
+.dHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 4px 0}
+.dHead h2{font-size:18px;font-weight:700;margin:0}
+.dAsof{font-size:12px;color:var(--sub);text-align:right}
+.dGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dCard{gap:12px}
+.dTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dLine{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.35;text-wrap:balance}
+.dRows{display:flex;flex-direction:column}
+.dRow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.dRow .k{font-size:13px;color:var(--sub);padding-top:1px}
+.dRow .v{font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.dRow .s{display:block;font-size:12.5px;color:var(--sub);font-weight:400;margin-top:3px;line-height:1.5}
+.dRow.info .v{color:var(--s2)} .dRow.warn .v{color:var(--warn)} .dRow.bad .v{color:var(--hot)}
+.dRow.up .v{color:var(--up)} .dRow.down .v{color:var(--down)}
+.dRow.bad{background:var(--hot-soft);border-radius:12px;padding:12px;border-top:0;margin-top:4px}
+.dBase{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sub);background:var(--bg);border-radius:12px;padding:8px 8px 8px 14px}
+.dInput{display:inline-flex;align-items:center;gap:6px;color:var(--fg)}
+.dInput input{width:96px;font:inherit;font-size:16px;font-weight:700;text-align:right;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--fg);font-variant-numeric:tabular-nums}
+.dInput input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dNote{margin:0;font-size:12.5px;color:var(--sub);line-height:1.6}
+.dEvents{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px}
+.dEvents span{background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--sub)}
+.dEvents b{color:var(--fg);font-weight:700;margin-right:6px}
+.dDisc{margin:0;font-size:12px;color:var(--faint);padding:0 4px}
+/* ---------- 근거 묶음 ---------- */
+.grp{background:transparent}
+.grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:16px 20px;min-height:56px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-3px);transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.grp[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
+.grp>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp>summary b{display:block;font-size:16px;font-weight:700}
+.grp>summary small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.grpBody{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+@media (prefers-reduced-motion:reduce){.grp>summary::after{transition:none}}
+/* ---------- PC ---------- */
+@media (min-width:1024px){
+  body{font-size:16px;padding-top:calc(32px + env(safe-area-inset-top,0px))}
+  .wrap{max-width:1200px;gap:16px}
+  header{padding:0 4px 4px}
+  header h1{font-size:28px}
+  .price b{font-size:28px}
+  .card{padding:24px 28px;gap:16px}
+  .card h2{font-size:18px}
+  .verdict .stage{font-size:28px}
+  .dHead h2{font-size:22px}
+  .dGrid{grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .dLine{font-size:26px}
+  .grpBody{display:block;columns:2;column-gap:16px;padding-top:16px}
+  .grpBody>.card{break-inside:avoid;margin-bottom:16px}
+  #whyShort .grpBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  #whyShort .grpBody>.card{margin-bottom:0}
+  #chart{height:440px}
+  .row .l>span,.note,.bo .rule{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -247,7 +283,31 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
   <div class="status"><span class="live" id="live"><i></i><span id="liveTxt">연결하고 있어요</span></span><button class="btn" id="refresh">새로고침</button></div>
   <div id="errBox" hidden class="err"></div>
 
-  <div class="col">
+  <section class="decide" id="decide" aria-labelledby="dTitle">
+    <div class="dHead"><h2 id="dTitle">지금 들어가도 될까요</h2><span class="dAsof num" id="dAsof">계산하고 있어요</span></div>
+    <div class="err" id="dStale" hidden></div>
+    <div class="dGrid">
+      <article class="card dCard" id="dLong">
+        <div class="dTop"><span class="eyebrow">길게 모으는 돈 · 레이더 판정</span><span class="chip gray" id="dLongChip">계산 중</span></div>
+        <div class="dLine" id="dLongHead">지표를 모으고 있어요</div>
+        <div class="dRows" id="dLongRows"></div>
+        <label class="dBase">1주 기본 금액<span class="dInput"><input id="dBase" type="number" inputmode="decimal" min="0" step="1" placeholder="예: 10" aria-label="1주 기본 금액(만 원)"><span>만 원</span></span></label>
+        <p class="dNote" id="dLongNote"></p>
+      </article>
+      <article class="card dCard" id="dShort">
+        <div class="dTop"><span class="eyebrow">단기 돌파 매매 · 업비트 일봉</span><span class="chip gray" id="dShortChip">계산 중</span></div>
+        <div class="dLine" id="dShortHead">일봉을 불러오고 있어요</div>
+        <div class="dRows" id="dShortRows"></div>
+        <p class="dNote">2017년 11월부터 이 규칙으로 47번 사고팔았고 45%를 이겼어요. 지는 날이 더 많지만 이길 때 크게 버는 방식이에요(수수료 0.05% 반영).</p>
+      </article>
+    </div>
+    <div class="dEvents" id="dEvents"></div>
+    <p class="dDisc">규칙이 계산한 결과예요. 실제로 사고파는 결정과 책임은 본인에게 있어요.</p>
+  </section>
+
+  <details class="grp" id="whyLong">
+    <summary><span><b>길게 모으는 돈 · 근거</b><small id="sumLong">판정 · 점수 · 위치 · 원가 사다리 · 사이클 비교</small></span></summary>
+    <div class="grpBody">
   <section class="card verdict" id="vCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <span class="eyebrow">지금 판정</span><span class="chip gray" id="vChip">계산 중</span>
@@ -260,7 +320,30 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     </div>
     <div class="next" id="vNext"></div>
   </section>
+  <section class="card scope" id="scopeCard" aria-labelledby="scopeTitle">
+    <h2 id="scopeTitle">지금 위치 <small>가로는 바닥 점수, 세로는 추세 점수예요</small></h2>
+    <svg id="scopeSvg" viewBox="0 0 320 320" role="img" aria-label="바닥 점수와 추세 점수로 본 지금 위치와 본진입 구역"></svg>
+    <div class="scopeRead"><div class="gap" id="scopeGap">점수를 계산하고 있어요<b>–</b></div><span class="chip gray" id="scopeChip">–</span></div>
+  </section>
+  <section class="card" id="cycChk"><h2>① 바닥 점수 계산 <small id="cyc2"></small></h2><div class="list" id="cycList"></div></section>
+  <section class="card" id="trdChk"><h2>② 추세 점수 계산 <small id="trd2"></small></h2><div class="list" id="trdList"></div></section>
+  <section class="card" id="ladderCard">
+    <h2>가격 사다리 <small>지금 가격 위아래의 주요 원가</small></h2>
+    <div class="ladder" id="ladder"><div class="axis"></div></div>
+    <div class="legend"><span><i style="background:var(--pass)"></i>지금 가격 아래 (받쳐주는 가격)</span><span><i style="border:2px solid var(--faint)"></i>지금 가격 위 (막는 가격)</span><span><i style="background:var(--hot)"></i>지금 가격</span></div>
+  </section>
+  <section class="card" id="cycCard">
+    <h2>사이클 비교 <small>최고가에서 며칠 동안 얼마나 내려왔는지</small></h2>
+    <div class="cycLegend" id="cycLegend"></div>
+    <div class="cyc" id="cyc"><svg id="cycSvg" viewBox="0 0 340 230" role="img" aria-label="과거 두 사이클과 현재 사이클의 고점 대비 낙폭 비교"></svg><div class="tip" id="cycTip" hidden></div></div>
+    <p class="note" id="cycNote"></p>
+  </section>
+    </div>
+  </details>
 
+  <details class="grp" id="whyShort">
+    <summary><span><b>단기 돌파 매매 · 근거</b><small id="sumShort">돌파 신호 · 실시간 차트</small></span></summary>
+    <div class="grpBody">
   <section class="card bo" id="boCard" aria-labelledby="boTitle">
     <h2 id="boTitle">돌파 신호 <small>업비트 원화 가격 · 매일 오전 9시에 확인해요</small></h2>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -286,7 +369,6 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     <p class="note">2017년 11월 24일부터 2026년 10월 23일까지 업비트 원화 일봉으로 확인했어요. 사고팔 때마다 수수료 0.05%를 뺐어요.</p>
     <p class="note">열 번 사면 다섯~여섯 번은 조금 잃어요(평균 -3.5%). 대신 이길 때 크게 벌어서(평균 +26.5%) 전체로는 남는 방식이에요.</p>
   </section>
-
   <section class="card" id="chartCard">
     <h2>실시간 차트 <small>바이낸스 달러 가격 · 한국 시간</small></h2>
     <div class="tabs" role="tablist" id="tfTabs">
@@ -299,10 +381,12 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     <div id="chart" aria-label="비트코인 캔들 차트"></div>
     <div class="chartLegend" id="chartLegend"></div>
   </section>
+    </div>
+  </details>
 
-  <section class="card" id="cycChk"><h2>① 바닥 점수 계산 <small id="cyc2"></small></h2><div class="list" id="cycList"></div></section>
-  <section class="card" id="trdChk"><h2>② 추세 점수 계산 <small id="trd2"></small></h2><div class="list" id="trdList"></div></section>
-
+  <details class="grp" id="more">
+    <summary><span><b>자세히 보기</b><small>과거에도 맞았는지 · 김치 프리미엄 · 스테이블코인 · 돈의 흐름 · 미국 지표 · 일정</small></span></summary>
+    <div class="grpBody">
   <section class="card" id="btCard">
     <h2>과거에도 맞았는지 <small id="btRange">과거 데이터로 다시 판정해 봤어요</small></h2>
     <div class="hero" id="btHero"><b>–</b><span></span></div>
@@ -317,17 +401,7 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     <div class="bars" id="btComp"></div>
     <div id="btNote" style="display:flex;flex-direction:column;gap:8px"></div>
   </section>
-  </div>
-
-  <div class="col">
-  <section class="card scope" id="scopeCard" aria-labelledby="scopeTitle">
-    <h2 id="scopeTitle">지금 위치 <small>가로는 바닥 점수, 세로는 추세 점수예요</small></h2>
-    <svg id="scopeSvg" viewBox="0 0 320 320" role="img" aria-label="바닥 점수와 추세 점수로 본 지금 위치와 본진입 구역"></svg>
-    <div class="scopeRead"><div class="gap" id="scopeGap">점수를 계산하고 있어요<b>–</b></div><span class="chip gray" id="scopeChip">–</span></div>
-  </section>
-
   <section class="card" id="evCard"><h2>다가오는 일정 <small>가격이 크게 움직일 수 있어요</small></h2><div id="evList" style="display:flex;flex-direction:column;gap:12px"></div></section>
-
   <section class="card" id="kpCard">
     <h2>김치 프리미엄 <small>국내 가격이 해외보다 얼마나 비싼지</small></h2>
     <div class="big"><div class="v num" id="kpVal">–</div><span class="chip gray" id="kpChip">–</span></div>
@@ -341,7 +415,6 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     </div>
     <p class="note">국내 투자자가 해외보다 비싸게 사면 과열, 싸게 팔면 겁먹은 거예요. 바닥 점수에 25점까지 반영해요.</p>
   </section>
-
   <section class="card" id="lqCard">
     <h2>스테이블코인 <small>달러와 1:1로 묶인 코인의 전체 발행량</small></h2>
     <div class="big"><div class="v num" id="lqVal">–</div><span class="chip gray" id="lqChip">–</span></div>
@@ -353,20 +426,6 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     </div>
     <p class="note">스테이블코인이 늘면 코인을 사려고 기다리는 돈이 쌓이고 있다는 뜻이에요. 30일 변화를 추세 점수에 25점까지 반영해요.</p>
   </section>
-
-  <section class="card" id="ladderCard">
-    <h2>가격 사다리 <small>지금 가격 위아래의 주요 원가</small></h2>
-    <div class="ladder" id="ladder"><div class="axis"></div></div>
-    <div class="legend"><span><i style="background:var(--pass)"></i>지금 가격 아래 (받쳐주는 가격)</span><span><i style="border:2px solid var(--faint)"></i>지금 가격 위 (막는 가격)</span><span><i style="background:var(--hot)"></i>지금 가격</span></div>
-  </section>
-
-  <section class="card" id="cycCard">
-    <h2>사이클 비교 <small>최고가에서 며칠 동안 얼마나 내려왔는지</small></h2>
-    <div class="cycLegend" id="cycLegend"></div>
-    <div class="cyc" id="cyc"><svg id="cycSvg" viewBox="0 0 340 230" role="img" aria-label="과거 두 사이클과 현재 사이클의 고점 대비 낙폭 비교"></svg><div class="tip" id="cycTip" hidden></div></div>
-    <p class="note" id="cycNote"></p>
-  </section>
-
   <section class="card" id="flowCard">
     <h2>돈의 흐름과 선물 시장 <small>점수에는 넣지 않고 참고만 해요</small></h2>
     <div class="ref">
@@ -382,7 +441,6 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
       <div><span>아침 갱신 날짜</span><b class="num" id="rOc">–</b><p>MVRV·원가·ETF 흐름은 매일 아침 바꿔요</p></div>
     </div>
   </section>
-
   <section class="card" id="macroCard">
     <h2>미국 달러·금리·주식 <small>FRED · 지난 영업일 기준</small></h2>
     <div class="kv">
@@ -399,7 +457,8 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     <div class="scaleLbl num" style="margin-top:-6px"><span id="corrFrom"></span><span>점선 = 0</span><span id="corrTo"></span></div>
     <p class="note" id="macroNote">하루 수익률로 계산했어요. 1에 가까우면 같이 움직이고, -1에 가까우면 반대로 움직여요.</p>
   </section>
-  </div>
+    </div>
+  </details>
   <div class="foot">
     실시간으로 받는 곳: 바이낸스(차트·가격·이동평균선·RSI) · 업비트(원화 가격·거래대금) · 코인베이스(미국 현물 가격) · OKX(롱숏 비율·미결제약정·펀딩비) · open.er-api(환율) · DefiLlama(스테이블코인) · alternative.me(공포·탐욕) · CoinGecko(도미넌스) · CoinMetrics(MVRV Z를 직접 계산해요) · FRED(달러·금리·나스닥).<br>
     <span id="ocSrc"></span><br>
@@ -409,6 +468,7 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="breakout.js"></script>
+<script src="decide.js"></script>
 <script>
 (function(){
 "use strict";
@@ -599,14 +659,14 @@ function renderLadder(M){
 }
 function nextLine(M, trd){
   var parts = [];
-  if(trd[4].pts===0) parts.push("하루 종가가 <b>"+usd(M.oc.breakout)+"</b> 위에서 끝나요");
-  if(trd[5].pts!=null && trd[5].pts < 15) parts.push("ETF로 <b>돈이 다시 들어와요</b>");
-  if(trd[6].pts!=null && trd[6].pts < 17) parts.push("스테이블코인이 <b>더 빠르게 늘어요</b>");
+  if(trd[4].pts===0) parts.push("하루 종가가 <b>"+usd(M.oc.breakout)+"</b> 위에서 끝나요.");
+  if(trd[5].pts!=null && trd[5].pts < 15) parts.push("ETF로 <b>돈이 다시 들어와요.</b>");
+  if(trd[6].pts!=null && trd[6].pts < 17) parts.push("스테이블코인이 <b>더 빠르게 늘어요.</b>");
   var ec = M.oc.etfCost, guard = "";
   if(ec && M.price) guard = M.price < ec
     ? "지금 가격은 ETF 평균 매입가(" + usd(ec) + ")보다 " + Math.round((1-M.price/ec)*100) + "% 아래에 있어요. 이 가격을 되찾아야 추세 점수가 오르기 시작해요."
     : "반대로 ETF 평균 매입가(" + usd(ec) + ") 아래로 내려가면 추세 점수가 10점 깎여요.";
-  return (parts.length ? "본진입으로 올라가려면 이런 일이 필요해요<ul>" + parts.map(function(p){ return "<li>"+p+"</li>"; }).join("") + "</ul>" : "추세 조건을 대부분 통과했어요.") + (guard ? '<span class="guard">' + guard + '</span>' : "");
+  return (parts.length ? "본진입으로 올라가려면 이런 일이 필요해요. <ul>" + parts.map(function(p){ return "<li>"+p+" </li>"; }).join("") + "</ul>" : "추세 조건을 대부분 통과했어요.") + (guard ? ' <span class="guard">' + guard + '</span>' : "");
 }
 function setRef(id, txt, sign){ var e = $(id); e.textContent = txt; e.className = "num" + (sign>0 ? " up" : sign<0 ? " down" : ""); }
 
@@ -623,7 +683,7 @@ function boRow(name, value, hint, ok){
 function renderBreakout(v){
   if(!D.bd || !D.bm || D.bd.done.length < 60){
     if(D.bd === null && errors.indexOf("업비트 일봉") >= 0){ $("boStage").textContent = "업비트 일봉을 불러오지 못했어요"; $("boDesc").textContent = "잠시 후 새로고침해 주세요."; }
-    return;
+    return null;
   }
   var stageName = v && v.chip ? v.chip[1] : null;
   var tl = D.bt && D.bt.timeline ? D.bt.timeline : [];
@@ -633,10 +693,12 @@ function renderBreakout(v){
   var chip = $("boChip"), gap = $("boGap"), list = [];
   var flowTxt = (R.month === "up" ? "월봉은 상승 중" : "월봉은 하락 중") + " · 레이더 판정은 " + (stageName || "아직 없어요");
   var flowOk = R.month === "up" || Breakout.STAGES.indexOf(stageName) >= 1;
+  var out = {live:live, nextAt:nextAt};
 
   if(R.pos){
     var p = R.pos, ret = live / p.ep - 1, toStop = p.stop / live - 1;
     var fresh = p.ei === D.bd.done.length - 1;
+    out.state = fresh ? "fresh" : "holding"; out.entryDate = p.ed; out.entry = p.ep; out.stop = p.stop; out.crosses = p.crosses;
     chip.className = "chip " + (fresh ? "solid" : "green"); chip.textContent = fresh ? "매수 신호" : "들고 있는 중";
     $("boStage").textContent = fresh ? closeAt + " 종가로 매수 신호가 떴어요" : md(p.ed) + " 일봉 신호가 아직 살아 있어요";
     $("boDesc").textContent = "산 가격 " + won(p.ep) + " · 지금 " + won(live) + " (" + pct(ret, 1) + ")";
@@ -649,6 +711,7 @@ function renderBreakout(v){
     list.push(boRow("10일 평균선 아래 마감 횟수", p.crosses + "번 · 10일 평균선 " + won(R.ma10), p.crosses === 0 ? "두 번째 나오는 날 종가에 팔아요" : "한 번 더 나오면 그날 종가에 팔아요", p.crosses === 0));
   } else {
     var P = R.preview(live), need = R.hi20 / live - 1;
+    out.state = P.fire ? "almost" : "none"; out.hi20 = R.hi20;
     if(P.fire){ chip.className = "chip amber"; chip.textContent = "지금 가격이면 신호"; $("boStage").textContent = "지금 가격으로 " + nextAt + "에 끝나면 매수 신호가 떠요"; }
     else { chip.className = "chip gray"; chip.textContent = "신호 없음"; $("boStage").textContent = "아직 돌파하지 않았어요"; }
     $("boDesc").textContent = "최근 20일 최고가를 넘어서 마감하는 날을 기다려요. " + md(D.bd.live.d) + " 일봉은 " + nextAt + "에 끝나요.";
@@ -672,6 +735,44 @@ function renderBreakout(v){
     var r = t.open ? live / t.ep - 1 : t.ret;
     return '<tr><td>'+md(t.ed)+' 일봉</td><td>'+(t.open ? "들고 있는 중" : md(t.xd) + (t.reason === "stop" ? " · 돌파한 날 저가 깨짐" : " · 10일 평균선 아래 두 번째"))+'</td><td class="'+(r>0?"pos":"neg")+'"><b>'+pct(r,1)+'</b></td></tr>';
   }).join("") : '<tr><td colspan="3" style="text-align:left;color:var(--sub)">지난 200일 동안 신호가 없었어요</td></tr>');
+  return out;
+}
+
+/* ---------- 결론 ---------- */
+var BASE_KEY = "radar.base";
+function getBase(){ try { var v = parseFloat(localStorage.getItem(BASE_KEY)); return v > 0 ? v : null; } catch(e){ return null; } }
+function esc(x){ return String(x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function drawRows(el, rows){
+  el.innerHTML = rows.map(function(r){ return '<div class="dRow '+(r.tone||"")+'"><span class="k">'+esc(r.k)+'</span><span class="v">'+esc(r.v)+(r.sub ? '<span class="s">'+esc(r.sub)+'</span>' : '')+'</span></div>'; }).join("");
+}
+function weeklyCloses(){
+  if(!D.w1 || D.w1.length < 3) return [];
+  var last = D.w1[D.w1.length-1], closed = Date.now() >= last.t + 7*DAY ? D.w1 : D.w1.slice(0, -1); // 진행 중인 주봉은 뺀다
+  return [closed[closed.length-1].c, closed[closed.length-2].c];
+}
+function realizedPrice(){
+  if(!D.mvrv || !D.mvrv.mvrv || !D.hist) return null;
+  for(var i=D.hist.length-1;i>=0;i--){ if(new Date(D.hist[i].t).toISOString().slice(0,10) === D.mvrv.date) return D.hist[i].c / D.mvrv.mvrv; }
+  return null;
+}
+function renderDecide(M, v, c, t, sh){
+  var now = new Date(), k = new Date(now.getTime() + KST*1000);
+  $("dAsof").textContent = (k.getUTCMonth()+1) + "월 " + k.getUTCDate() + "일 " + (k.getUTCHours() < 12 ? "오전 " : "오후 ") + ((k.getUTCHours()+11)%12+1) + "시 " + k.getUTCMinutes() + "분 기준";
+  var st = Decide.stale(M.oc.asof, now); $("dStale").hidden = !st; if(st) $("dStale").textContent = st;
+  var stage = v && v.chip[1] !== "확인 불가" ? v.chip[1] : null;
+  var upB = D.up && D.up["KRW-BTC"], ratio = (upB && M.price) ? upB.trade_price / M.price : null;
+  var partial = cycleItems(M).concat(trendItems(M)).some(function(i){ return i.pts == null; });
+  var L = Decide.long({partial:partial, stage:stage, cycle:c, trend:t, price:M.price, realized:realizedPrice(), weekly:weeklyCloses(), krw:ratio, base:getBase(), now:now});
+  $("dLongChip").className = "chip " + L.chip[0]; $("dLongChip").textContent = L.chip[1];
+  $("dLongHead").textContent = L.head; drawRows($("dLongRows"), L.rows);
+  $("dLongNote").textContent = "2018년 2월부터 2026년 10월까지 매주 이 배율로 샀다면 평균 매입가는 $13,967이에요. 매주 같은 금액($16,272)보다 14% 낮았어요. 하락장 두 번으로 확인한 결과예요(수수료 0.05% 반영).";
+  var S = Decide.short(sh);
+  $("dShortChip").className = "chip " + S.chip[0]; $("dShortChip").textContent = S.chip[1];
+  $("dShortHead").textContent = S.head; drawRows($("dShortRows"), S.rows);
+  $("sumLong").textContent = "판정 " + (stage || "보류") + " · 바닥 " + (c==null?"–":c) + "점 · 추세 " + (t==null?"–":t) + "점";
+  $("sumShort").textContent = S.chip[1] + (sh && sh.hi20 ? " · 20일 최고가까지 " + pct(sh.hi20/sh.live-1, 1) : sh && sh.stop ? " · 파는 가격까지 " + pct(sh.stop/sh.live-1, 1) : "");
+  var today = k.toISOString().slice(0,10), evs = (M.oc.events||[]).filter(function(e){ return e.date >= today; }).slice(0,2);
+  $("dEvents").innerHTML = evs.map(function(e){ return '<span><b>'+md(e.date)+'</b>'+esc(e.t)+'</span>'; }).join("");
 }
 
 var lastPx = null;
@@ -702,7 +803,9 @@ function render(){
   if(D.fx) $("kpFx").textContent = D.fx.toLocaleString("ko-KR", {maximumFractionDigits:1}) + "원";
   if(M.usdtP!=null) $("kpUsdt").textContent = pct(M.usdtP);
   spark($("kpSpark"), M.kpSeries, {zero:0});
-  try { renderBreakout(v); } catch(e){ console.warn("돌파 신호", e); }
+  var sh = null;
+  try { sh = renderBreakout(v); } catch(e){ console.warn("돌파 신호", e); }
+  try { renderDecide(M, v, c, t, sh); } catch(e){ console.warn("결론", e); }
   // 유동성
   if(M.stNow){
     $("lqVal").innerHTML = Math.round(M.stNow/1e8).toLocaleString("ko-KR") + "<small>억 달러</small>";
@@ -1055,6 +1158,17 @@ function setLive(txt, stale){ $("liveTxt").textContent = txt; $("live").classLis
 $("tfTabs").addEventListener("click", function(e){ var b = e.target.closest("button"); if(b && b.dataset.tf !== tf) loadChart(b.dataset.tf); });
 $("refresh").addEventListener("click", function(){ loadAll().then(function(){ loadChart(tf); }); });
 
+(function(){
+  var inp = $("dBase"), b = getBase(); if(b) inp.value = b;
+  inp.addEventListener("input", function(){ var x = parseFloat(inp.value); try { if(x > 0) localStorage.setItem(BASE_KEY, String(x)); else localStorage.removeItem(BASE_KEY); } catch(e){} if(D.hist) render(); });
+  var wide = window.matchMedia("(min-width:1024px)").matches;
+  ["whyLong","whyShort","more"].forEach(function(id){
+    var d = $(id), key = "radar.open." + id, saved = null;
+    try { saved = localStorage.getItem(key); } catch(e){}
+    d.open = saved != null ? saved === "1" : (wide && id !== "more");
+    d.addEventListener("toggle", function(){ try { localStorage.setItem(key, d.open ? "1" : "0"); } catch(e){} if(d.open && chart && id === "whyShort") chart.timeScale().scrollToRealTime(); });
+  });
+})();
 initChart();
 loadAll().then(function(){ loadChart("1d"); });
 setInterval(function(){ if(document.visibilityState === "visible") Promise.all([upbitTicker(), coinbase()]).then(render); }, 30000);
