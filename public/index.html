@@ -9,7 +9,8 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FF6600">
+<meta name="theme-color" content="#f3f4f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BTC 레이더">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -39,7 +40,11 @@
 }
 @media (prefers-color-scheme: dark){:root{ --s1:#E65200; --s2:#3D8EE8; --s3:#1B946D; color-scheme:dark }}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--accent-soft);color:var(--fg)}
+input{accent-color:var(--accent-solid);caret-color:var(--accent)}
+.grp>summary{transition:transform .12s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){.grp>summary:hover{background:var(--seed-color-bg-layer-default-pressed,var(--card))}}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;word-break:keep-all;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
@@ -49,17 +54,17 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:4px 4px 8px}
 header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .eyebrow{font-size:12px;color:var(--sub);font-weight:500;letter-spacing:.02em}
-.price{text-align:right;font-size:12.5px;color:var(--sub)}
-.price b{display:block;font-size:22px;color:var(--fg);font-weight:700;letter-spacing:-.02em;transition:color .3s}
+.price{text-align:right;font-size:13px;color:var(--sub)}
+.price b{display:block;font-size:22px;color:var(--fg);font-weight:600;letter-spacing:-.02em;transition:color .3s}
 .price b.tick-up{color:var(--up)} .price b.tick-down{color:var(--down)}
 .status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--sub);padding:0 4px}
 .status .live{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .status .live i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
 .status .live.stale i{background:var(--warn)}
-.card{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.card h2{font-size:16px;font-weight:700;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h2{font-size:16px;font-weight:600;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card h2 small{font-size:12px;color:var(--sub);font-weight:500;text-align:right}
-.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;white-space:nowrap}
 .chip.blue{background:var(--accent-soft);color:var(--accent)}
 .chip.solid{background:var(--accent-solid);color:#fff}
 .chip.red{background:var(--hot-soft);color:var(--hot)}
@@ -72,31 +77,31 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .score{background:var(--bg);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .score .lbl{font-size:13px;color:var(--fg);font-weight:600}
 .score .q{font-size:12px;color:var(--sub);margin-top:-4px}
-.score .val{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.score .val{font-size:30px;font-weight:600;letter-spacing:-.02em}
 .score .val span{font-size:14px;color:var(--faint);font-weight:500}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent-solid);border-radius:3px;transition:width .4s}
-.next{border-top:1px solid var(--line);padding-top:14px;font-size:14.5px;line-height:1.65}
+.next{border-top:1px solid var(--line);padding-top:14px;font-size:15px;line-height:1.65}
 .next ul{margin:6px 0 0;padding-left:18px}.next li{margin:2px 0}
-.next .guard{display:block;margin-top:8px;color:var(--sub);font-size:13.5px}
+.next .guard{display:block;margin-top:8px;color:var(--sub);font-size:14px}
 .next b{color:var(--accent)}
 /* 조준경 */
 .scope{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .scope svg{width:100%;height:auto;display:block;max-width:420px;margin:0 auto;touch-action:manipulation}
-.scope text{font-family:var(--font);font-size:11px;fill:var(--sub)}
-.scope .zl{font-size:12px;font-weight:700}
+.scope text{font-family:var(--font);font-size:12px;fill:var(--sub)}
+.scope .zl{font-size:12px;font-weight:600}
 .scope text{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 .scopeRead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .scopeRead .gap{font-size:13px;color:var(--sub)}
-.scopeRead .gap b{display:block;font-size:22px;color:var(--fg);font-weight:700;letter-spacing:-.02em}
+.scopeRead .gap b{display:block;font-size:22px;color:var(--fg);font-weight:600;letter-spacing:-.02em}
 .scopeRead .gap b em{font-style:normal;color:var(--accent)}
 /* 차트 */
 .tabs{display:flex;gap:6px;background:var(--bg);border-radius:12px;padding:4px}
-.tabs button{flex:1;font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:9px;padding:7px 0;cursor:pointer;background:transparent;color:var(--sub)}
-.tabs button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs button{flex:1;font:inherit;font-size:14px;font-weight:500;border:0;border-radius:8px;padding:8px 0;cursor:pointer;background:transparent;color:var(--sub)}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .ohlc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);min-height:18px}
-.ohlc b{color:var(--fg);font-weight:700}
+.ohlc b{color:var(--fg);font-weight:600}
 #chart{height:340px;margin:0 -8px;position:relative}
 .chartLegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--sub)}
 .chartLegend span{display:inline-flex;align-items:center;gap:6px}
@@ -104,29 +109,29 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .chartLegend i.dash{background:none;border-top:2px dashed var(--faint);height:0}
 /* 대형 지표 */
 .big{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.big .v{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.big .v{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .big .v small{font-size:15px;color:var(--sub);font-weight:600;margin-left:2px}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kv div{background:var(--bg);border-radius:12px;padding:10px 12px;min-width:0}
 .kv span{display:block;font-size:12px;color:var(--sub)}
-.kv b{font-size:15px;font-weight:700}
+.kv b{font-size:15px;font-weight:600}
 .spark{width:100%;height:72px;display:block}
 .scale{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
 .scale i{flex:1}
 .scaleLbl{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:-8px}
-.note{margin:0;font-size:13.5px;color:var(--sub);line-height:1.65}
+.note{margin:0;font-size:14px;color:var(--sub);line-height:1.65}
 .note+.note{margin-top:-6px}
 .note b{color:var(--fg)}
 /* 사이클 비교 */
 .cyc{position:relative}
 .cyc svg{width:100%;height:auto;display:block;overflow:visible}
-.cyc text{font-family:var(--font);font-size:10.5px;fill:var(--sub)}
-.cyc .lbl{font-weight:700;font-size:11px}
-.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;transform:translateX(-50%)}
+.cyc text{font-family:var(--font);font-size:12px;fill:var(--sub)}
+.cyc .lbl{font-weight:600;font-size:12px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.06);white-space:nowrap;transform:translateX(-50%)}
 .tip b{display:block;font-size:12px;margin-bottom:2px}
 .tip span{display:flex;align-items:center;gap:6px;color:var(--sub)}
 .tip span i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.tip span em{font-style:normal;color:var(--fg);font-weight:700;margin-left:auto;padding-left:10px}
+.tip span em{font-style:normal;color:var(--fg);font-weight:600;margin-left:auto;padding-left:10px}
 .cycLegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--sub)}
 .cycLegend span{display:inline-flex;align-items:center;gap:6px}
 .cycLegend i{width:14px;height:3px;border-radius:2px;display:inline-block}
@@ -134,30 +139,30 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .ref{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ref div{background:var(--bg);border-radius:14px;padding:12px 14px;min-width:0}
 .ref span{display:block;font-size:12px;color:var(--sub)}
-.ref b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.ref b{font-size:20px;font-weight:600;letter-spacing:-.02em}
 .ref b.up{color:var(--up)} .ref b.down{color:var(--down)}
-.ref p{margin:4px 0 0;font-size:12.5px;color:var(--sub);line-height:1.5}
+.ref p{margin:4px 0 0;font-size:13px;color:var(--sub);line-height:1.5}
 /* 표 */
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th{font-size:12px;color:var(--sub);font-weight:500;text-align:right;padding:0 0 8px 8px;vertical-align:bottom;line-height:1.35}
 .tbl th:first-child,.tbl td:first-child{text-align:left;padding-left:0}
 .tbl td{padding:10px 0 10px 8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl td small{display:block;font-size:12px;color:var(--sub);font-weight:400}
-.tbl td b{font-weight:700}
+.tbl td b{font-weight:600}
 .tblWrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
 .pos{color:var(--up)} .neg{color:var(--down)}
 .hero{background:var(--bg);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
-.hero b{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.hero b{font-size:22px;font-weight:600;letter-spacing:-.02em}
 .hero span{font-size:13px;color:var(--sub);line-height:1.55}
 .hero small{font-size:12px;color:var(--faint)}
-.sub{font-size:13px;font-weight:700;margin:4px 0 -4px}
+.sub{font-size:13px;font-weight:600;margin:4px 0 -4px}
 .tl svg{width:100%;height:auto;display:block}
-.tl text{font-family:var(--font);font-size:10px;fill:var(--sub)}
+.tl text{font-family:var(--font);font-size:12px;fill:var(--sub)}
 .stLegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--sub)}
 .stLegend span{display:inline-flex;align-items:center;gap:5px}
 .stLegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .bars{display:flex;flex-direction:column;gap:10px}
-.barRow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:12.5px}
+.barRow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:13px}
 .barRow .nm{color:var(--sub)}
 .barRow .tr{display:flex;flex-direction:column;gap:3px}
 .barRow .tr div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
@@ -165,16 +170,16 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 /* 사다리 */
 .ladder{position:relative;height:440px}
 .ladder .axis{position:absolute;left:62px;top:0;bottom:0;width:2px;background:var(--line);border-radius:1px}
-.lv{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;transform:translateY(-50%);font-size:12.5px}
+.lv{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;transform:translateY(-50%);font-size:13px}
 .lv .p{width:54px;text-align:right;color:var(--sub);flex:none}
 .lv .dot{width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--faint);flex:none;margin-left:-1px;position:relative;z-index:1}
 .lv .t{color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv .t em{font-style:normal;color:var(--faint)}
 .lv.below .dot{border-color:var(--pass);background:var(--pass)}
 .lv.now{z-index:2}
-.lv.now .p{color:var(--fg);font-weight:700}
+.lv.now .p{color:var(--fg);font-weight:600}
 .lv.now .dot{width:16px;height:16px;margin-left:-4px;background:var(--hot);border-color:var(--hot);box-shadow:0 0 0 5px var(--hot-soft)}
-.lv.now .t{color:var(--hot);font-weight:700}
+.lv.now .t{color:var(--hot);font-weight:600}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--sub);flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -184,28 +189,31 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .row:last-child{border-bottom:0;padding-bottom:0}
 .row:first-child{padding-top:0}
 .row .l{min-width:0}
-.row .l b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}
-.row .l>span{display:block;font-size:13.5px;color:var(--fg)}
-.row .l>span.h{font-size:12.5px;color:var(--sub);margin-top:2px}
+.row .l b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.row .l>span{display:block;font-size:14px;color:var(--fg)}
+.row .l>span.h{font-size:13px;color:var(--sub);margin-top:2px}
 .row .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 .row .pts{font-size:12px;color:var(--faint);text-align:right}
-.tag{font-size:11px;white-space:nowrap;font-weight:700;color:var(--sub);background:var(--bg);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tag{font-size:12px;white-space:nowrap;font-weight:500;color:var(--sub);background:var(--bg);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .tag.live{color:var(--ok);background:var(--ok-soft)}
 .ev{display:flex;gap:12px;align-items:center}
 .ev .d{flex:none;width:52px;height:52px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .ev .d small{font-size:12px;color:var(--sub)}
-.ev .d b{font-size:18px;font-weight:700}
-.ev .x{min-width:0}.ev .x b{font-size:15px}.ev .x p{margin:2px 0 0;font-size:13.5px;color:var(--sub)}
-.btn{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;background:var(--card);color:var(--accent);flex:none}
+.ev .d b{font-size:18px;font-weight:600}
+.ev .x{min-width:0}.ev .x b{font-size:15px}.ev .x p{margin:2px 0 0;font-size:14px;color:var(--sub)}
+.btn{font:inherit;font-weight:500;font-size:13px;border:0;border-radius:999px;padding:8px 12px;cursor:pointer;background:var(--card);color:var(--fg);flex:none}
+@media (hover:hover){.btn:hover{background:var(--bg)}}
+.btn:active,.grp>summary:active{transform:scale(.98)}
+.btn{transition:background-color .15s cubic-bezier(.22,1,.36,1),transform .12s cubic-bezier(.22,1,.36,1)}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.err{font-size:12.5px;color:var(--hot);background:var(--hot-soft);border-radius:12px;padding:10px 12px}
+.err{font-size:13px;color:var(--hot);background:var(--hot-soft);border-radius:12px;padding:10px 12px}
 /* 돌파 신호 */
 .bo .stage{font-size:22px;font-weight:700;letter-spacing:-.02em;text-wrap:balance;line-height:1.35}
 .bo .desc{margin:0;color:var(--sub);font-size:14px}
 .bo .gapRow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.bo .gapRow b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.bo .gapRow b{display:block;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
 .bo .gapRow b.near{color:var(--accent)}
-.bo .gapRow span{font-size:12.5px;color:var(--sub)}
+.bo .gapRow span{font-size:13px;color:var(--sub)}
 .bo .meter{position:relative;height:8px;border-radius:4px;background:var(--line)}
 .bo .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent-solid);transition:width .4s}
 .bo .rule{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--sub);line-height:1.6}
@@ -213,11 +221,11 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .foot{font-size:12px;color:var(--faint);line-height:1.7;padding:4px 6px}
 .foot a{color:var(--sub)}
 @media (max-width:380px){.score .val{font-size:26px}.verdict .stage{font-size:23px}.big .v{font-size:30px}.ref b{font-size:18px}}
-@media (prefers-reduced-motion:reduce){.bar i,.price b{transition:none}}
+@media (prefers-reduced-motion:reduce){.bar i,.price b,.btn,.grp>summary{transition:none}.btn:active,.grp>summary:active{transform:none}}
 /* ---------- 결론 ---------- */
 .decide{display:flex;flex-direction:column;gap:12px}
 .dHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 4px 0}
-.dHead h2{font-size:18px;font-weight:700;margin:0}
+.dHead h2{font-size:18px;font-weight:600;margin:0}
 .dAsof{font-size:12px;color:var(--sub);text-align:right}
 .dGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .dCard{gap:12px}
@@ -226,31 +234,88 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .dRows{display:flex;flex-direction:column}
 .dRow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .dRow .k{font-size:13px;color:var(--sub);padding-top:1px}
-.dRow .v{font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}
-.dRow .s{display:block;font-size:12.5px;color:var(--sub);font-weight:400;margin-top:3px;line-height:1.5}
+.dRow .v{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.dRow .s{display:block;font-size:13px;color:var(--sub);font-weight:400;margin-top:3px;line-height:1.5}
 .dRow.info .v{color:var(--s2)} .dRow.warn .v{color:var(--warn)} .dRow.bad .v{color:var(--hot)}
 .dRow.up .v{color:var(--up)} .dRow.down .v{color:var(--down)}
 .dRow.bad{background:var(--hot-soft);border-radius:12px;padding:12px;border-top:0;margin-top:4px}
 .dBase{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sub);background:var(--bg);border-radius:12px;padding:8px 8px 8px 14px}
 .dInput{display:inline-flex;align-items:center;gap:6px;color:var(--fg)}
-.dInput input{width:96px;font:inherit;font-size:16px;font-weight:700;text-align:right;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--fg);font-variant-numeric:tabular-nums}
+.dInput input{width:96px;font:inherit;font-size:16px;font-weight:600;text-align:right;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--fg);font-variant-numeric:tabular-nums}
+.dInput input::placeholder{color:var(--sub);font-weight:400}
 .dInput input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.dNote{margin:0;font-size:12.5px;color:var(--sub);line-height:1.6}
+.dNote{margin:0;font-size:13px;color:var(--sub);line-height:1.6}
 .dEvents{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px}
-.dEvents span{background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--sub)}
-.dEvents b{color:var(--fg);font-weight:700;margin-right:6px}
-.dDisc{margin:0;font-size:12px;color:var(--faint);padding:0 4px}
+.dEvents span{background:var(--card);border-radius:999px;padding:8px 12px;font-size:13px;color:var(--sub)}
+.dEvents b{color:var(--fg);font-weight:500;margin-right:6px}
+.dDisc{margin:0;font-size:12px;color:var(--sub);padding:0 4px}
+/* ---------- 결론 히어로: 이번 주 금액 + 배율 계단 ---------- */
+#dLong .dLine{font-size:18px;font-weight:600}
+.dInput input::-webkit-outer-spin-button,.dInput input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dInput input{-moz-appearance:textfield;appearance:textfield}
+.dHero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:16px;padding:4px 0 4px}
+.dAmt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dAmtK{font-size:13px;color:var(--sub)}
+.dAmt b{font-size:56px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dAmt b small{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-left:2px}
+.dAmtS{font-size:13px;color:var(--sub);line-height:1.5}
+.dLadder{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,28px);gap:6px;align-items:end;height:112px}
+.dLadder li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.dLadder i{display:block;width:100%;border-radius:6px;background:var(--line);min-height:4px;transform-origin:bottom;
+  animation:ladderUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--n)*50ms)}
+.dLadder span{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;line-height:1}
+.dLadder li.on i{background:var(--accent-solid)}
+.dLadder li.on span{color:var(--fg);font-weight:600}
+@keyframes ladderUp{from{transform:scaleY(.15);opacity:.4}to{transform:none;opacity:1}}
+.dLadW{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.dLadCap{font-size:12px;color:var(--sub);white-space:nowrap}
+@media (max-width:360px){.dAmt b{font-size:48px}.dLadder{grid-template-columns:repeat(5,24px);height:100px}}
+@media (prefers-reduced-motion:reduce){.dLadder i{animation:none}}
+/* 단기 돌파: 사는 선까지 남은 거리 */
+#dShort .dLine{font-size:18px;font-weight:600}
+.sHero{display:flex;flex-direction:column;gap:10px}
+.sHero .dAmt b{font-size:48px}
+.sHero .dAmt b .sgn{font-size:20px;margin:0 6px 0 0;vertical-align:.35em}
+.sHero .dAmt b.up{color:var(--up)} .sHero .dAmt b.down{color:var(--down)}
+.sTrack{position:relative;height:10px;border-radius:5px;background:var(--line)}
+.sFill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--fg);opacity:.85;transform-origin:left;animation:sGrow .6s cubic-bezier(.22,1,.36,1) both}
+.sNow{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--card);border:3px solid var(--fg)}
+.sTrack::after{content:"";position:absolute;right:-1px;top:-6px;bottom:-6px;width:3px;border-radius:2px;background:var(--accent-solid)}
+.sEnds{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.sEnds span:last-child{text-align:right;color:var(--fg);font-weight:600}
+@keyframes sGrow{from{transform:scaleX(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sFill{animation:none}}
+/* 맨 위 히어로: 바닥까지 얼마나 왔나 */
+.bHeroCard{gap:16px}
+.bHeroCard h2{font-size:18px;flex-direction:column;align-items:flex-start;gap:2px}
+.bHeroCard h2 small{text-align:left}
+.bHeroCard .cmpTrack .now{background:var(--accent-solid)}
+.bHero{display:flex;flex-direction:column;gap:10px}
+.bHero .dAmt b{font-size:64px}
+.bHero .dAmt b small{font-size:22px;color:var(--faint);font-weight:500}
+.bGauge{position:relative;height:12px;border-radius:6px;background:var(--line)}
+.bFill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent-solid);transform-origin:left;animation:sGrow .7s cubic-bezier(.22,1,.36,1) both}
+.bMark{position:absolute;left:60%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;border-radius:1px;background:var(--fg)}
+.bNow{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--card);border:3px solid var(--accent-solid)}
+.bEnds{position:relative;display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bEnds .bLine{position:absolute;left:60%;transform:translateX(-50%);color:var(--fg);font-weight:600;white-space:nowrap}
+.bHeroCard .cmpSum{font-size:17px}
+/* 할 일이 없을 때는 단기 카드 숫자를 조용하게 */
+.sHero.quiet .dAmt b{font-size:28px;color:var(--sub)}
+.sHero.quiet .sFill{background:var(--faint)}
+.sHero.quiet .sNow{border-color:var(--faint)}
+@media (min-width:1024px){.bHero .dAmt b{font-size:72px}}
 /* ---------- 하락장 비교 ---------- */
-.cmpSum{margin:0;font-size:17px;font-weight:700;line-height:1.5;text-wrap:balance}
+.cmpSum{margin:0;font-size:17px;font-weight:600;line-height:1.5;text-wrap:balance}
 .cmpRows{display:flex;flex-direction:column}
 .cmpRow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .cmpTop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.cmpTop span{font-size:13.5px;color:var(--sub)}
-.cmpTop b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmpTop span{font-size:14px;color:var(--sub)}
+.cmpTop b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .cmpTrack{position:relative;height:8px;border-radius:4px;background:var(--bg)}
 .cmpTrack .rng{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--faint);opacity:.45;min-width:4px}
 .cmpTrack .now{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--hot);border:2px solid var(--card)}
-.cmpMeta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+.cmpMeta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);flex-wrap:wrap}
 .cmpMeta em{font-style:normal;color:var(--fg);font-weight:600}
 /* ---------- 근거 묶음 ---------- */
 .grp{background:transparent}
@@ -259,8 +324,8 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
 .grp>summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-3px);transition:transform .18s cubic-bezier(.22,1,.36,1)}
 .grp[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
 .grp>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.grp>summary b{display:block;font-size:16px;font-weight:700}
-.grp>summary small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.grp>summary b{display:block;font-size:16px;font-weight:600}
+.grp>summary small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
 .grpBody{display:flex;flex-direction:column;gap:12px;padding-top:12px}
 @media (prefers-reduced-motion:reduce){.grp>summary::after{transition:none}}
 /* ---------- PC ---------- */
@@ -276,6 +341,8 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
   .dHead h2{font-size:22px}
   .dGrid{grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   .dLine{font-size:26px}
+  #dLong .dLine{font-size:20px}
+  .dAmt b{font-size:64px}
   .grpBody{display:block;columns:2;column-gap:16px;padding-top:16px}
   .grpBody>.card{break-inside:avoid;margin-bottom:16px}
   #whyShort .grpBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -294,8 +361,21 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
     </div>
     <div class="price">바이낸스 달러 가격<b class="num" id="hdrPrice">—</b><span class="num" id="hdrSub">가격을 불러오고 있어요</span></div>
   </header>
-  <div class="status"><span class="live" id="live"><i></i><span id="liveTxt">연결하고 있어요</span></span><button class="btn" id="refresh">새로고침</button></div>
-  <div id="errBox" hidden class="err"></div>
+  <div class="status"><span class="live" id="live"><i></i><span id="liveTxt" role="status" aria-live="polite">연결하고 있어요</span></span><button class="btn" id="refresh">새로고침</button></div>
+  <div id="errBox" hidden class="err" role="alert"></div>
+
+  <section class="card bHeroCard" id="cmpCard" aria-labelledby="cmpTitle">
+    <h2 id="cmpTitle">바닥까지 얼마나 왔을까요 <small>지난 하락장 3번과 비교해요</small></h2>
+    <div class="bHero" aria-live="polite">
+      <div class="dAmt"><span class="dAmtK">바닥 점수</span><b class="num" id="bBig">–</b></div>
+      <div class="bGauge" aria-hidden="true"><i class="bFill" id="bFill"></i><i class="bMark"></i><i class="bNow" id="bNow"></i></div>
+      <div class="bEnds"><span>0 비싸요</span><span class="bLine">60부터 바닥권</span><span>100</span></div>
+    </div>
+    <p class="cmpSum" id="cmpSum">계산하고 있어요</p>
+    <div class="cmpRows" id="cmpRows"></div>
+    <div class="legend"><span><i style="background:var(--faint);opacity:.45;border-radius:2px;width:14px"></i>과거 범위</span><span><i style="background:var(--accent-solid)"></i>지금</span></div>
+    <p class="note" id="cmpFoot"></p>
+  </section>
 
   <section class="decide" id="decide" aria-labelledby="dTitle">
     <div class="dHead"><h2 id="dTitle">지금 들어가도 될까요</h2><span class="dAsof num" id="dAsof">계산하고 있어요</span></div>
@@ -304,13 +384,22 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
       <article class="card dCard" id="dLong">
         <div class="dTop"><span class="eyebrow">길게 모으는 돈 · 매주 월요일에 사요</span><span class="chip gray" id="dLongChip">계산 중</span></div>
         <div class="dLine" id="dLongHead">지표를 모으고 있어요</div>
+        <div class="dHero" id="dHero" aria-live="polite">
+          <div class="dAmt"><span class="dAmtK">이번 주 사는 금액</span><b class="num" id="dAmt">–</b><span class="dAmtS" id="dAmtS">판정이 나오면 계산해요</span></div>
+          <div class="dLadW"><ol class="dLadder" id="dLadder" aria-label="판정별 매주 사는 배율"></ol><span class="dLadCap" id="dLadCap">판정별 매주 배율</span></div>
+        </div>
+        <label class="dBase">1주 기본 금액<span class="dInput"><input id="dBase" name="weeklyBase" autocomplete="off" type="number" inputmode="decimal" min="0" step="1" placeholder="예: 10" aria-label="1주 기본 금액(만 원)"><span>만 원</span></span></label>
         <div class="dRows" id="dLongRows"></div>
-        <label class="dBase">1주 기본 금액<span class="dInput"><input id="dBase" type="number" inputmode="decimal" min="0" step="1" placeholder="예: 10" aria-label="1주 기본 금액(만 원)"><span>만 원</span></span></label>
         <p class="dNote" id="dLongNote"></p>
       </article>
       <article class="card dCard" id="dShort">
         <div class="dTop"><span class="eyebrow">단기 돌파 매매 · 업비트 일봉</span><span class="chip gray" id="dShortChip">계산 중</span></div>
         <div class="dLine" id="dShortHead">일봉을 불러오고 있어요</div>
+        <div class="sHero" id="sHero" hidden>
+          <div class="dAmt"><span class="dAmtK" id="sK">사는 선까지</span><b class="num" id="sBig">–</b></div>
+          <div class="sTrack" aria-hidden="true"><i class="sFill" id="sFill"></i><i class="sNow" id="sNow"></i></div>
+          <div class="sEnds"><span id="sL"></span><span id="sR"></span></div>
+        </div>
         <div class="dRows" id="dShortRows"></div>
         <p class="dNote">2017년 11월부터 이 규칙으로 47번 사고팔았고 45%를 이겼어요. 지는 날이 더 많지만 이길 때 크게 버는 방식이에요(수수료 0.05% 반영).</p>
       </article>
@@ -322,13 +411,6 @@ header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
   <details class="grp" id="whyLong">
     <summary><span><b>길게 모으는 돈 · 근거</b><small id="sumLong">판정 · 점수 · 위치 · 주요 가격대 · 사이클 비교</small></span></summary>
     <div class="grpBody">
-  <section class="card" id="cmpCard" aria-labelledby="cmpTitle">
-    <h2 id="cmpTitle">이번 하락장, 과거와 비교 <small>2013~15 · 2017~18 · 2021~22년 하락장</small></h2>
-    <p class="cmpSum" id="cmpSum">계산하고 있어요</p>
-    <div class="cmpRows" id="cmpRows"></div>
-    <div class="legend"><span><i style="background:var(--faint);opacity:.45;border-radius:2px;width:14px"></i>과거 범위</span><span><i style="background:var(--hot)"></i>지금</span></div>
-    <p class="note" id="cmpFoot"></p>
-  </section>
   <section class="card verdict" id="vCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <span class="eyebrow">지금 판정</span><span class="chip gray" id="vChipView">계산 중</span><span class="sr" id="vChip">계산 중</span>
@@ -789,12 +871,51 @@ function renderCompare(M){
   var o = Decide.cycle({ athDate:iso(ath.t), athClose:ath.c, price:M.price, today:today, low: low ? {d:iso(low.t), c:low.c} : null,
     mvNow: rp ? M.price / rp : null, mv: D.mvrv && D.mvrv.mv ? D.mvrv.mv : null });
   $("cmpSum").textContent = o.summary;
-  $("cmpRows").innerHTML = o.rows.map(function(r){
+  $("cmpRows").innerHTML = o.rows.filter(function(r){ return r.v !== "–"; }).map(function(r){
     return '<div class="cmpRow"><div class="cmpTop"><span>'+esc(r.k)+'</span><b>'+esc(r.v)+'</b></div>'+
       '<div class="cmpTrack" aria-hidden="true"><i class="rng" style="left:'+r.lo.toFixed(1)+'%;width:'+(r.hi-r.lo).toFixed(1)+'%"></i>'+(r.v !== "–" ? '<i class="now" style="left:'+r.at.toFixed(1)+'%"></i>' : '')+'</div>'+
       '<div class="cmpMeta"><span>'+esc(r.past)+'</span><em>'+esc(r.status)+'</em></div></div>';
   }).join("");
   $("cmpFoot").textContent = o.foot;
+}
+// 결론 히어로: 이번 주 금액을 크게, 그 옆에 판정별 배율 계단(막대 높이 = 사는 배율)
+function drawHero(stage, L){
+  var W = Decide.WEIGHTS, order = ["대기","추세 추종","적립","정찰병","본진입"], max = 3;
+  var ok = stage && (stage in W), amtRow = L.rows.filter(function(r){ return r.k === "이번 주 사는 금액"; })[0];
+  var wgt = ok ? W[stage] : null;
+  var big = "–", sub = amtRow ? (amtRow.sub || amtRow.v) : "판정이 나오면 계산해요";
+  if(ok && amtRow && !/새로고침/.test(amtRow.v)){
+    if(wgt === 0){ big = "0<small>원</small>"; sub = "이번 주는 사지 않아요"; }
+    else if(L.amount != null){ big = L.amount.toLocaleString("ko-KR") + "<small>만 원</small>"; sub = amtRow.sub; }
+    else { big = wgt + "<small>배</small>"; sub = "아래에 기본 금액을 넣으면 원화로 바꿔 드려요"; }
+  } else if(amtRow) sub = amtRow.sub || amtRow.v;
+  $("dAmt").innerHTML = big; $("dAmtS").textContent = sub;
+  // 실시간 갱신마다 다시 그리면 막대가 매번 다시 솟아오르므로, 판정이 바뀔 때만 그린다
+  var key = ok ? stage : "-"; if($("dLadder").dataset.k === key) return; $("dLadder").dataset.k = key;
+  $("dLadder").innerHTML = order.map(function(k, n){
+    var w = W[k], h = Math.max(4, Math.round(w / max * 84));
+    return '<li class="'+(ok && k === stage ? "on" : "")+'" style="--n:'+n+'" title="'+esc(lab(k))+' · '+w+'배"'+(ok && k === stage ? ' aria-current="true"' : '')+'>'+
+      '<i style="height:'+h+'px" aria-hidden="true"></i><span>'+w+'</span><b class="sr">'+esc(lab(k))+' '+w+'배</b></li>';
+  }).join("");
+  $("dLadCap").textContent = "판정별 매주 배율";
+}
+// 단기 돌파 히어로: 신호 전에는 '사는 선까지 남은 거리', 들고 있을 때는 '산 가격 대비'
+function drawShortHero(sh){
+  var box = $("sHero"); if(!sh || !sh.state || !sh.live){ box.hidden = true; return; }
+  box.hidden = false; box.classList.toggle("quiet", sh.state === "none");
+  var man = function(x){ return Math.round(x/1e4).toLocaleString("ko-KR") + "만"; }, big = $("sBig"), f, key;
+  if(sh.state === "none" || sh.state === "almost"){
+    var g = sh.hi20 / sh.live - 1; f = Math.max(0, Math.min(1, sh.live / sh.hi20));
+    $("sK").textContent = g > 0 ? "사는 선까지 남은 거리" : "사는 선 위에 있어요 · 종가까지 지켜봐요";
+    big.className = "num"; big.innerHTML = Math.abs(g*100).toFixed(1) + "<small>%</small>";
+    $("sL").textContent = "지금 " + man(sh.live) + " 원"; $("sR").textContent = "사는 선 " + man(sh.hi20) + " 원";
+  } else {
+    var r = sh.live / sh.entry - 1, lo = sh.stop, hi = Math.max(sh.entry, sh.live) * 1.1; f = Math.max(0, Math.min(1, (sh.live - lo) / (hi - lo)));
+    $("sK").textContent = "산 가격 대비";
+    big.className = "num " + (r >= 0 ? "up" : "down"); big.innerHTML = '<small class="sgn">' + (r >= 0 ? "▲" : "▼") + '</small>' + (r >= 0 ? "+" : "") + (r*100).toFixed(1) + "<small>%</small>";
+    $("sL").textContent = "파는 가격 " + man(sh.stop) + " 원"; $("sR").textContent = "지금 " + man(sh.live) + " 원";
+  }
+  $("sFill").style.width = (f*100).toFixed(1) + "%"; $("sNow").style.left = (f*100).toFixed(1) + "%";
 }
 function renderDecide(M, v, c, t, sh){
   var now = new Date(), k = new Date(now.getTime() + KST*1000);
@@ -805,12 +926,15 @@ function renderDecide(M, v, c, t, sh){
   var partial = cycleItems(M).concat(trendItems(M)).some(function(i){ return i.pts == null; });
   var L = Decide.long({partial:partial, stage:stage, cycle:c, trend:t, price:M.price, realized:realizedPrice(), weekly:weeklyCloses(), krw:ratio, base:getBase(), now:now});
   $("dLongChip").className = "chip " + L.chip[0]; $("dLongChip").textContent = L.chip[1];
-  $("dLongHead").textContent = L.head; drawRows($("dLongRows"), L.rows);
+  $("dLongHead").textContent = L.head;
+  drawHero(stage, L);
+  drawRows($("dLongRows"), L.rows.filter(function(r){ return r.k !== "이번 주 사는 금액"; }));
   $("dLongNote").textContent = "2018년 2월부터 2026년 10월까지 매주 이 배율로 샀다면 평균 매입가는 $13,967이에요. 매주 같은 금액($16,272)보다 14% 낮았어요. 하락장 두 번으로 확인한 결과예요(수수료 0.05% 반영).";
   try { renderCompare(M); } catch(e){ console.warn("하락장 비교", e); }
   var S = Decide.short(sh);
   $("dShortChip").className = "chip " + S.chip[0]; $("dShortChip").textContent = S.chip[1];
   $("dShortHead").textContent = S.head; drawRows($("dShortRows"), S.rows);
+  try { drawShortHero(sh); } catch(e){ console.warn("돌파 히어로", e); }
   $("sumLong").textContent = lab(stage) + " · 바닥 " + (c==null?"–":c) + "점 · 추세 " + (t==null?"–":t) + "점";
   $("sumShort").textContent = S.chip[1] + (sh && sh.hi20 ? " · 20일 최고가까지 " + pct(sh.hi20/sh.live-1, 1) : sh && sh.stop ? " · 파는 가격까지 " + pct(sh.stop/sh.live-1, 1) : "");
   var today = k.toISOString().slice(0,10), evs = (M.oc.events||[]).filter(function(e){ return e.date >= today; }).slice(0,2);
@@ -830,6 +954,7 @@ function render(){
   $("vChip").textContent = v.chip[1]; // 아침 예약 작업이 읽는 값(내부 이름)
   $("vChipView").className = "chip " + v.chip[0]; $("vChipView").textContent = lab(v.chip[1]);
   drawScope(c, t, v);
+  if(c != null){ $("bBig").innerHTML = c + "<small>/100</small>"; $("bFill").style.width = c + "%"; $("bNow").style.left = c + "%"; }
   $("vStage").textContent = v.stage; $("vDesc").textContent = v.desc;
   $("sCycle").innerHTML = (c==null?"–":c) + "<span>/100</span>"; $("bCycle").style.width = (c||0) + "%";
   $("sTrend").innerHTML = (t==null?"–":t) + "<span>/100</span>"; $("bTrend").style.width = (t||0) + "%";
@@ -915,7 +1040,7 @@ function drawCycles(){
   var x = function(d){ return L + d/MAXD*(W-L-R); }, y = function(v){ return T + (v-Y0)/(Y1-Y0)*(Hh-T-B); };
   var g = "";
   [0,-0.2,-0.4,-0.6,-0.8].forEach(function(v){ g += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+3.5)+'" text-anchor="end">'+(v*100)+'%</text>'; });
-  [0,200,400,600,800].forEach(function(d){ g += '<text x="'+x(d)+'" y="'+(Hh-6)+'" text-anchor="middle">'+d+(d===800?'일':'')+'</text>'; });
+  [0,200,400,600,800].forEach(function(d){ g += '<text x="'+x(d)+'" y="'+(Hh-6)+'" text-anchor="'+(d===800?'end':'middle')+'">'+d+(d===800?'일':'')+'</text>'; });
   g += '<rect x="'+x(364)+'" y="'+T+'" width="'+(x(410)-x(364))+'" height="'+(Hh-T-B)+'" fill="var(--accent-soft)" opacity=".7"/>';
   g += '<text x="'+((x(364)+x(410))/2)+'" y="'+(T+11)+'" text-anchor="middle" style="fill:var(--accent);font-weight:700">지난 바닥 시기</text>';
   CYC.forEach(function(c, idx){
@@ -971,7 +1096,9 @@ function drawScope(c, t, v){
   zl += '<text class="zl" x="'+(P+10)+'" y="'+(Y(0)-10)+'" style="fill:var(--sub)">쉬어요</text>';
   // 눈금
   [20,40,60,80].forEach(function(k){
-    g += '<line x1="'+X(k)+'" x2="'+X(k)+'" y1="'+(P+S)+'" y2="'+(P+S+5)+'" stroke="var(--faint)"/><text x="'+X(k)+'" y="'+(P+S+17)+'" text-anchor="middle">'+k+'</text>';
+    // 지금 위치 표시가 바닥축에 붙어 있으면 그 근처 눈금 숫자는 가려지므로 빼고 그린다
+    var hideX = (c!=null && t!=null && t<15 && Math.abs(k-c)<10);
+    g += '<line x1="'+X(k)+'" x2="'+X(k)+'" y1="'+(P+S)+'" y2="'+(P+S+5)+'" stroke="var(--faint)"/>' + (hideX ? '' : '<text x="'+X(k)+'" y="'+(P+S+17)+'" text-anchor="middle">'+k+'</text>');
     g += '<line x1="'+(P-5)+'" x2="'+P+'" y1="'+Y(k)+'" y2="'+Y(k)+'" stroke="var(--faint)"/><text x="'+(P-8)+'" y="'+(Y(k)+4)+'" text-anchor="end">'+k+'</text>';
   });
   g += '<text x="'+(P+S)+'" y="'+(P+S+17)+'" text-anchor="end">바닥 →</text><text x="'+(P-8)+'" y="'+(P-10)+'" text-anchor="start">↑ 추세</text>';
